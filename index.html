@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-10-22.2">
+<meta name="app-version" content="2026-12-20.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -1537,7 +1537,7 @@ function renderCardBody(id){
   el.className='card-body open';
   const editable=canEdit(c);
   const canLog=!isReadOnly(currentUserEmail);
-  const shortFields=[['Development Type',c.devType],['Developer',c.developer],['Family',c.family],['Season',c.season],['CW',c.cw],['GSM',c.gsm],['Knitter',c.knitter],['染廠',c.dyehouse],['Gauge',c.gauge],['開始日期',c.startDate],['Due Date',c.dueDate],['建立者',displayName(c.createdBy)]];
+  const shortFields=[['Development Type',c.devType],['Developer',c.developer],['Family',c.family],['Season',c.season],['CW',c.cw],['GSM',c.gsm],['Knitter',c.knitter],['染廠',c.dyehouse],['Gauge',c.gauge],['開始日期',c.startDate],['Due Date',c.dueDate],['建立者',displayName(c.createdBy)+(c.originalCreatedBy?'（原 '+displayName(c.originalCreatedBy)+'）':'')]];
   const longFields=[['Request',c.request]];
   const shortItems=shortFields.filter(([,v])=>v).map(([k,v])=>`<div class="info-item">${k}：<strong>${v}</strong></div>`).join('');
   const longItems=longFields.filter(([,v])=>v).map(([k,v])=>`<div class="info-item-block">${k}：<strong>${v.replace(/\n/g,'<br>')}</strong></div>`).join('')+yarnViewHTML(c);
@@ -2070,7 +2070,7 @@ const PRINT_CASE_STATUSES=['進行中','已核可','暫緩','取消'];
 const PRINT_CASE_COLORS={'進行中':{bg:'#EEEDFE',fg:'#3C3489',border:'#3C3489'},'已核可':{bg:'#E3F1E6',fg:'#1F6D3A',border:'#1F6D3A'},'暫緩':{bg:'#EEEEEC',fg:'#5F5E5A',border:'#5F5E5A'},'取消':{bg:'#FAECE7',fg:'#712B13',border:'#712B13'}};
 const PRINT_WAIT_OPTIONS=['客戶','印花廠','我方'];
 const PRINT_WAIT_COLORS={'客戶':{bg:'#E6F1FB',fg:'#0C447C',border:'#0C447C'},'印花廠':{bg:'#F0E6FB',fg:'#5B1E8C',border:'#5B1E8C'},'我方':{bg:'#FAEEDA',fg:'#633806',border:'#633806'}};
-const PRINT_OWNERS=['Chester','Peter','Joanna','Claire','Vivian'];
+const PRINT_OWNERS=['Chester','Peter','Claire','Vivian'];
 const PRINT_STALLED_DAYS=7;
 const PRINT_FLAGS=[['nextOverdue','下一步逾期'],['stalled','停滯（'+PRINT_STALLED_DAYS+'天無更新）']];
 let printList=[],printRef=null,unsubscribePrints=null,editingPrintId=null,openPrintCardId=null;
@@ -2827,7 +2827,7 @@ setupBackdropClose('yarn-modal-bg',closeYarnModal);
 /* ────────────────────────────────────────────────────────────
    登入驗證：只有登入且信箱在白名單內的人，才能讀取/編輯 Firestore 資料
    ──────────────────────────────────────────────────────────── */
-const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','joanna0112032@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com'];
+const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com'];
 const ADMIN_EMAILS=['ches.0301@gmail.com'];
 const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com'];
 // 只在印花開發有編輯權限的帳號（其他分頁唯讀）
