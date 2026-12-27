@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.cost-beta7">
+<meta name="app-version" content="2026-12-27.cost-beta8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker（成本表 Beta）</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -405,8 +405,9 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .cs-quote-row input{flex:1;min-width:0;}
 .field .cs-quote-row select{width:82px;flex:0 0 auto;padding-left:6px;padding-right:4px;}
 .cs-auto{font-size:12.5px;color:var(--color-text-secondary);margin:3px 0 6px;}
-.field #cs-weight{background:#F3F2FD;color:#3C3489;font-weight:600;}
+.field #cs-weight.auto{background:#F3F2FD;color:#3C3489;font-weight:600;}
 .field #cs-weight::placeholder{font-weight:400;}
+#cs-weight-hint:empty{display:none;}
 .cs-yrow{border-bottom:0.5px solid var(--color-border-tertiary);padding:6px 0;}
 .cs-yline{display:grid;grid-template-columns:74px minmax(0,1fr) 96px 30px;gap:8px;align-items:center;}
 .cs-yrow input,.cs-build input[type=text]{width:100%;box-sizing:border-box;padding:7px 9px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);font-family:inherit;}
@@ -1016,7 +1017,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         <div class="field"><label for="cs-article">推廣布號 *</label><input id="cs-article" type="text" placeholder="例：KP-Q87B" oninput="clearCostErr('article')"><div class="field-err" id="cs-err-article" style="display:none">請填寫推廣布號</div></div>
         <div class="field"><label for="cs-width">幅寬（可裁，吋）</label><input id="cs-width" type="number" min="0" step="any" inputmode="decimal" placeholder="例：48" oninput="recalcCostModal()"></div>
         <div class="field"><label for="cs-round">圓碼（g/m²）</label><input id="cs-round" type="number" min="0" step="any" inputmode="decimal" placeholder="例：265" oninput="recalcCostModal()"></div>
-        <div class="field"><label for="cs-weight">碼重（g/Y）</label><input id="cs-weight" type="text" readonly tabindex="-1" placeholder="自動換算" title="圓碼 × (幅寬 + 2 吋) 換算成每碼克重"></div>
+        <div class="field"><label for="cs-weight">碼重（g/Y）</label><input id="cs-weight" type="number" min="0" step="any" inputmode="decimal" onblur="if(this.value==='')recalcCostModal()" placeholder="自動換算" title="圓碼 × (幅寬 + 2 吋) 換算成每碼克重，可手動修正" oninput="costWeightManual=this.value!=='';recalcCostModal()"><div class="field-hint" id="cs-weight-hint"></div></div>
       </div>
 
       <div class="mf-sec">紗線 <span class="mf-hint">輸入廠牌或紗規，從紗線庫選用；沒有的可直接新增。紗價為 NT/kg</span></div>
@@ -3287,7 +3288,7 @@ let costLoadError='',costLoaded=false;
 let costList=[],costRef=null,unsubscribeCost=null,editingCostId=null,openCostKey=null,openCostId=null,costRows=[],costRequoteOpen=false,costSaving=false,costMenu={i:-1,items:[],on:0};
 let costSort={key:'date',dir:-1};
 // 報價日期＝建立當天、負責助理＝登入的人，由系統記錄；編輯舊報價時沿用原本的
-let costAuto={date:'',assistant:''},costOldWeight='';
+let costAuto={date:'',assistant:''},costWeightManual=false;
 const activeCostFlags=new Set();
 const COST_FLAGS=[['missing','缺資料'],['expired','紗價已過期'],['soon','紗價 '+YARN_EXPIRING_DAYS+' 天內到期'],['changed','紗價已更新'],['stale','沿用過期紗價']];
 const COST_FIELDS=[['cs-brand','brand'],['cs-season','season'],['cs-article','article'],['cs-fabric','fabricType'],['cs-width','width'],['cs-weight','weight'],['cs-round','roundYard'],['cs-comp','promoComp'],['cs-knitter','knitFactory'],['cs-gauge','gauge'],['cs-dia','diameter'],['cs-feeders','feeders'],['cs-dyemethod','dyeMethod'],['cs-dyehouse','dyeFactory'],['cs-dyeflow','dyeFlow'],['cs-finhouse','finishFactory'],['cs-finflow','finishFlow'],['cs-knitloss','knitLoss'],['cs-knitfee','knitFee'],['cs-dyeloss','dyeLoss'],['cs-dyefee','dyeFee'],['cs-p3loss','p3Loss'],['cs-p3fee','p3Fee'],['cs-p4loss','p4Loss'],['cs-p4fee','p4Fee'],['cs-fx','fxRate'],['cs-quote','quote'],['cs-note','note']];
@@ -3377,7 +3378,7 @@ function costBodyHTML(g){
   const hist=g.items.length>1?`<div class="section-label" style="margin-top:0">歷次報價</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th>報價日期</th><th class="num">成本 US/Y</th><th class="num">報價 US/Y</th><th class="num">利潤</th><th class="num">匯率</th><th>助理</th><th>狀態</th></tr></thead><tbody>${g.items.map((v,i)=>{const x=costFigures(v);return `<tr class="pick${v.id===s.id?' cur':''}" onclick="showCostQuote('${v.id}')"><td class="nw">${escHtml(v.quoteDate||'—')}</td><td class="num">${x.cost}</td><td class="num">${x.quote}</td><td class="num">${x.margin}</td><td class="num">${trimNum(v.fxRate)||'—'}</td><td>${escHtml(displayName(v.assistant))}</td><td>${costStatusHTML(v,i===0)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const dev=s.devItemId?customers.find(x=>x.id===s.devItemId):null;
   const item=(k,v)=>v!=null&&String(v).trim()?`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`:'';
-  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
+  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
   const yarns=s.yarnRows.map(r=>`<tr><td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td><td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td></tr>`).join('');
   const st=(name,l,f,cum)=>`<tr><td>${name}</td><td class="num">${cHas(l)?trimNum(l)+'%':'—'}</td><td class="num">${cHas(f)?fmtN(cNum(f)):'—'}</td><td class="num">${F(cum)}</td></tr>`;
   const stages=`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige)+st('染整',s.dyeLoss,s.dyeFee,c.afterDye)+(cHas(s.p3Loss)||cHas(s.p3Fee)?st('工段3',s.p3Loss,s.p3Fee,c.afterP3):'')+(cHas(s.p4Loss)||cHas(s.p4Fee)?st('工段4',s.p4Loss,s.p4Fee,c.costKg):'');
@@ -3558,9 +3559,18 @@ function readCostForm(){
   d.yarnRows=costRows.filter(r=>r.pct!==''||r.text.trim()||r.build||cHas(r.price)).map(r=>{const p=costRowPrice(r);return {pct:cHas(r.pct)?parseFloat(r.pct):'',brand:r.brand,spec:r.spec,name:r.name||'',price:cHas(r.price)?parseFloat(r.price):'',priceDate:p.date,yarnId:p.y?p.y.id:null,stale:p.src!=='new'&&priceStateAt(r.price,p.date,ref).k==='exp',_src:p.src};});
   return d;
 }
+// 碼重：預設自動換算；手動修正後保留手動值，清空或按「改用」回到自動
+function paintCostWeight(){
+  const el=csEl('cs-weight'),yw=yardWeight(csVal('cs-width'),csVal('cs-round'));
+  if(!costWeightManual&&document.activeElement!==el)el.value=yw;
+  else if(!costWeightManual&&yw!==''&&el.value!=='')el.value=yw;
+  el.classList.toggle('auto',!costWeightManual);
+  csEl('cs-weight-hint').innerHTML=!costWeightManual?'':(yw===''?'手動輸入':(cNum(el.value)===yw?'':`手動；換算為 ${yw} <a class="cost-link" onclick="useAutoWeight()">改用</a>`));
+}
+function useAutoWeight(){costWeightManual=false;csEl('cs-weight').value='';if(document.activeElement)document.activeElement.blur();recalcCostModal();}
 function recalcCostModal(){
   if(csEl('cost-modal-bg').style.display==='none')return;
-  const yw=yardWeight(csVal('cs-width'),csVal('cs-round'));csEl('cs-weight').value=yw===''?(csVal('cs-width')||csVal('cs-round')?'':costOldWeight):yw;
+  paintCostWeight();
   const d=readCostForm(),ref=d.quoteDate||TODAY;
   costRows.forEach((r,i)=>{const [cls,h]=costRowHint(i,ref),el=csEl('cs-hint-'+i);el.className='cs-hint'+(cls?' '+cls:'');el.innerHTML=h;});
   const total=d.yarnRows.reduce((t,r)=>t+cNum(r.pct),0),tEl=csEl('cs-yarn-total');tEl.textContent=total?`比例合計 ${trimNum(total)}%`:'';tEl.classList.toggle('warn',Math.abs(total-100)>0.5);
@@ -3615,7 +3625,8 @@ function openCostModal(id=null,fromId=null,mode){
   COST_FIELDS.forEach(([f,k])=>{csEl(f).value=src&&src[k]!=null?src[k]:'';});
   csEl('cs-basis').value=src?src.basis:'yard';
   costAuto=mode==='edit'?{date:src.quoteDate||TODAY,assistant:src.assistant||src.createdBy||currentUserEmail}:{date:TODAY,assistant:currentUserEmail};
-  costOldWeight=src&&cHas(src.weight)?src.weight:'';
+  // 碼重和換算值不同＝之前手動修正過，編輯與重新報價時沿用；複製到其他布號則重新換算
+  costWeightManual=!!src&&mode!=='copy'&&cHas(src.weight)&&cNum(src.weight)!==yardWeight(src.width,src.roundYard);
   csEl('cs-auto-text').textContent=`報價日期 ${costAuto.date} · 負責 ${displayName(costAuto.assistant)}`;
   csEl('cs-dev').value=src&&mode!=='copy'&&customers.some(c=>c.id===src.devItemId)?src.devItemId:'';
   initFx(mode,src);
