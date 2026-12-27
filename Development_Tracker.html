@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.3">
+<meta name="app-version" content="2026-12-27.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -399,6 +399,31 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .view-tabs{display:flex;gap:4px;padding:0 1.5rem;margin-top:10px;border-bottom:0.5px solid var(--color-border-secondary);}
 .view-tab{border:none;background:none;padding:9px 14px;font-size:14px;font-weight:500;color:var(--color-text-tertiary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .view-tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);}
+/* 權限 */
+.page.acc-wide{max-width:980px;}
+.acc-note{padding:10px 14px;border-radius:8px;background:#EEEDFE;color:#3C3489;font-size:13px;line-height:1.7;margin:14px 0 10px;}
+.acc-note.warn{background:#FAEEDA;color:#633806;}
+.acc-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 10px;font-size:13px;}
+.acc-add input,.acc-add select,.acc-who input{padding:7px 9px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:inherit;}
+.acc-add input[type=text]{width:100px;}.acc-add input[type=email]{flex:1;min-width:190px;}
+.acc-table th{cursor:default;padding:9px 6px;}.acc-table th:hover{color:var(--color-text-secondary);}
+.acc-table td{padding:7px 6px;vertical-align:middle;}
+.acc-table .acc-who{min-width:150px;padding-left:10px;}.acc-table th:first-child{padding-left:10px;}
+.acc-who input{width:100%;box-sizing:border-box;padding:3px 6px;font-weight:600;border-color:transparent;background:transparent;margin-left:-6px;}
+.acc-who input:hover,.acc-who input:focus{border-color:var(--color-border-secondary);background:var(--color-background-primary);}
+.acc-name{font-weight:600;}
+.acc-sel{padding:4px 2px 4px 6px;border-radius:6px;border:0.5px solid var(--color-border-tertiary);font-size:12.5px;font-family:inherit;width:74px;}
+.acc-sel.edit{background:#E3F1E6;color:#1F6D3A;}.acc-sel.view{background:#EEEDFE;color:#3C3489;}.acc-sel.none{background:#F1F1EF;color:#5F5E5A;}
+.acc-sel.chg{border:1.5px solid #B26A00;}
+.acc-fixed{font-size:12.5px;color:var(--color-text-secondary);padding-left:7px;}
+.acc-table tr.off td{background:#FAFAF8;}.acc-table tr.off .acc-name{color:var(--color-text-tertiary);font-weight:500;}
+.acc-table tbody.locked{opacity:.65;}
+.acc-act{white-space:nowrap;}
+.acc-bar{position:sticky;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border:1px solid #B26A00;border-radius:10px;background:#FFF9EF;color:#4A3205;font-size:13px;line-height:1.6;z-index:5;}
+.acc-bar-btn{display:flex;gap:8px;flex:0 0 auto;}.acc-bar-btn button{min-width:72px;}
+.acc-help{font-size:12px;color:var(--color-text-secondary);line-height:1.7;margin-top:12px;}
+.acc-hist{font-size:12.5px;margin-top:12px;line-height:1.9;}.acc-hist summary{cursor:pointer;color:#3C3489;}
+@media (max-width:640px){.beta-tag{display:block;width:max-content;margin:3px 0 0;}.view-tabs{overflow-x:auto;padding:0 .5rem;}.view-tab{white-space:nowrap;flex:0 0 auto;padding-left:10px;padding-right:10px;}.acc-sel{width:92px;}.acc-table .acc-who{position:sticky;left:0;background:var(--color-background-primary);z-index:2;min-width:128px;max-width:150px;}.acc-who .ysub{overflow:hidden;text-overflow:ellipsis;}.acc-bar{flex-direction:column;align-items:stretch;}}
 </style>
 </head>
 <body>
@@ -451,6 +476,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   <button class="view-tab" id="tab-feedback" onclick="switchView('feedback')">品牌回饋</button>
   <button class="view-tab" id="tab-calc" onclick="switchView('calc')">試算工具</button>
   <button class="view-tab" id="tab-dashboard" onclick="switchView('dashboard')" style="display:none">儀表板</button>
+  <button class="view-tab" id="tab-access" onclick="switchView('access')" style="display:none">權限</button>
 </div>
 <div id="dev-view">
 <div class="filter-section">
@@ -652,6 +678,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   </div>
 </div>
 
+<div id="access-view" style="display:none"><div id="access-body"></div></div>
 <div id="dashboard-view" style="display:none">
   <div class="dash-card">
     <h3>整體健康度</h3>
@@ -1174,12 +1201,12 @@ function buildGroupedHTML(list,forceOpen){
   }).join('');
 }
 
-function displayName(email){return USER_NAMES[email]||email||'';}
+function displayName(email){const d=accessDocs.get(email);return (d&&d.name)||USER_NAMES[email]||email||'';}
 
 function buildCreatorOptions(){
   const sel=document.getElementById('creator-filter');if(!sel)return;
   const current=sel.value;
-  const creatorEmails=ALLOWED_EMAILS.filter(e=>!READONLY_EMAILS.includes(e));
+  const creatorEmails=editorsOf('dev');
   sel.innerHTML='<option value="">全部建立者</option>'+creatorEmails.map(e=>`<option value="${e}">${displayName(e)}</option>`).join('');
   sel.value=creatorEmails.includes(current)?current:'';
 }
@@ -1466,7 +1493,7 @@ function openModal(id=null){
 }
 function closeModal(){document.getElementById('modal-bg').style.display='none';editingCustomerId=null;}
 function duplicateCustomer(id){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法新增或編輯');return;}
   const c=customers.find(x=>x.id===id);
   if(!c)return;
   openModal();
@@ -1479,7 +1506,7 @@ function duplicateCustomer(id){
   document.getElementById('modal-title').textContent='新增項目（已複製規格，請確認 Article# 等欄位）';
 }
 function saveCustomer(){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');closeModal();return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法新增或編輯');closeModal();return;}
   const brand=document.getElementById('f-brand').value.trim();if(!brand){document.getElementById('f-brand').focus();return;}
   if(document.getElementById('f-devtype').value===DEVELOPER_REQUIRED_TYPE&&!document.getElementById('f-developer').value.trim()){
     const dev=document.getElementById('f-developer');
@@ -1530,12 +1557,12 @@ function deleteCustomer(id){
 }
 function setStatus(id,s){
   const c=customers.find(x=>x.id===id);
-  if(isReadOnly(currentUserEmail)||(c&&!canEdit(c))){showToast('✗ 你沒有權限修改這筆資料');return;}
+  if(!canWrite('dev')||(c&&!canEdit(c))){showToast('✗ 你沒有權限修改這筆資料');return;}
   itemsRef.doc(id).update({status:s,updatedAt:TODAY}).catch(err=>showToast('✗ 更新失敗：'+err.message));
 }
 function setPriority(id,p){
   const c=customers.find(x=>x.id===id);
-  if(isReadOnly(currentUserEmail)||(c&&!canEdit(c))){showToast('✗ 你沒有權限修改這筆資料');return;}
+  if(!canWrite('dev')||(c&&!canEdit(c))){showToast('✗ 你沒有權限修改這筆資料');return;}
   itemsRef.doc(id).update({priority:p,updatedAt:TODAY}).catch(err=>showToast('✗ 更新失敗：'+err.message));
 }
 const STATUS_KEYWORD_RULES=[
@@ -1581,7 +1608,7 @@ function dismissSuggestedStatus(){
   if(bar)bar.style.display='none';
 }
 function addLog(id){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增紀錄');return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法新增紀錄');return;}
   const inp=document.getElementById('log-inp-'+id);const text=inp.value.trim();if(!text)return;
   const c=customers.find(x=>x.id===id);if(!c)return;
   const newLogs=[{id:newLogId(),date:TODAY,text},...(c.logs||[])];
@@ -1589,7 +1616,7 @@ function addLog(id){
   itemsRef.doc(id).update({logs:newLogs,updatedAt:TODAY}).then(()=>maybeSuggestStatus(id,text)).catch(err=>showToast('✗ 新增紀錄失敗：'+err.message));
 }
 function deleteLog(cid,lid){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法刪除紀錄');return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法刪除紀錄');return;}
   const c=customers.find(x=>x.id===cid);if(!c)return;
   const newLogs=(c.logs||[]).filter(l=>l.id!==lid);
   itemsRef.doc(cid).update({logs:newLogs}).catch(err=>showToast('✗ 刪除紀錄失敗：'+err.message));
@@ -1597,7 +1624,7 @@ function deleteLog(cid,lid){
 function startEditLog(cid,lid){document.getElementById('log-view-'+lid).style.display='none';document.getElementById('log-form-'+lid).classList.add('open');}
 function cancelEditLog(lid){document.getElementById('log-view-'+lid).style.display='flex';document.getElementById('log-form-'+lid).classList.remove('open');}
 function saveEditLog(cid,lid){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法編輯紀錄');return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法編輯紀錄');return;}
   const c=customers.find(x=>x.id===cid);if(!c)return;
   const txt=document.getElementById('log-edit-text-'+lid).value.trim();
   const dt=document.getElementById('log-edit-date-'+lid).value;
@@ -1613,7 +1640,7 @@ function renderCardBody(id){
   if(openCardId!==id){el.className='card-body';el.innerHTML='';return;}
   el.className='card-body open';
   const editable=canEdit(c);
-  const canLog=!isReadOnly(currentUserEmail);
+  const canLog=canWrite('dev');
   const shortFields=[['Development Type',c.devType],['Developer',c.developer],['Family',c.family],['Season',c.season],['CW',c.cw],['GSM',c.gsm],['Knitter',c.knitter],['染廠',c.dyehouse],['Gauge',c.gauge],['開始日期',c.startDate],['Due Date',c.dueDate],['建立者',displayName(c.createdBy)+(c.originalCreatedBy?'（原 '+displayName(c.originalCreatedBy)+'）':'')]];
   const longFields=[['Request',c.request]];
   const shortItems=shortFields.filter(([,v])=>v).map(([k,v])=>`<div class="info-item">${k}：<strong>${v}</strong></div>`).join('');
@@ -1625,7 +1652,7 @@ function renderCardBody(id){
   const logsToRender=logsExpanded?c.logs:c.logs.slice(0,LOG_PREVIEW_COUNT);
   const logsHTML=logsToRender.map(l=>{const isToday=logMatchesToday(l.text);return`<div class="log-entry${isToday?' today-followup':''}"><div class="log-view" id="log-view-${l.id}"><span class="log-date-badge">${isToday?'<span class="red-dot"></span>':''}<span>${l.date}</span></span><span class="log-text-display">${l.text.replace(/\n/g,'<br>')}</span>${canLog?`<div class="log-actions"><button class="log-icon-btn" onclick="startEditLog('${id}','${l.id}')"><i class="ti ti-pencil"></i></button><button class="log-icon-btn del" onclick="deleteLog('${id}','${l.id}')"><i class="ti ti-trash"></i></button></div>`:''}</div><div class="log-edit-form" id="log-form-${l.id}"><textarea class="log-edit-textarea" id="log-edit-text-${l.id}" rows="3">${l.text}</textarea><div class="log-edit-row"><input class="log-edit-date" type="date" id="log-edit-date-${l.id}" value="${l.date}"><button class="btn-save-log" onclick="saveEditLog('${id}','${l.id}')">儲存</button><button class="btn-cancel-log" onclick="cancelEditLog('${l.id}')">取消</button></div></div></div>`;}).join('');
   const logsToggleHTML=c.logs.length>LOG_PREVIEW_COUNT?`<button class="btn-log-toggle" onclick="toggleLogsExpand('${id}')">${logsExpanded?'收合紀錄':'展開全部 '+c.logs.length+' 筆紀錄'}</button>`:'';
-  const canCreate=!isReadOnly(currentUserEmail);
+  const canCreate=canWrite('dev');
   const dupBtn=canCreate?`<button class="btn-edit-c" onclick="duplicateCustomer('${id}')"><i class="ti ti-copy"></i> 複製</button>`:'';
   const footerHTML=editable?`<div class="card-footer">${dupBtn}<button class="btn-edit-c" onclick="openModal('${id}')"><i class="ti ti-edit"></i> 編輯項目</button><button class="btn-del-c" onclick="deleteCustomer('${id}')"><i class="ti ti-trash"></i> 刪除</button></div>`:(canCreate?`<div class="card-footer" style="justify-content:space-between"><span style="color:var(--color-text-tertiary);font-size:12px"><i class="ti ti-lock" style="margin-right:4px"></i>唯讀・僅建立者可編輯此項目基本資料</span>${dupBtn}</div>`:`<div class="card-footer" style="justify-content:flex-start;color:var(--color-text-tertiary);font-size:12px"><i class="ti ti-lock" style="margin-right:4px"></i>唯讀・僅建立者可編輯此項目基本資料</div>`);
   el.innerHTML=`${infoHTML}<div class="section-label">開發狀態</div><div class="status-grid">${statusHTML}</div><div class="section-label">優先度</div><div class="status-grid">${priorityHTML}</div><div class="divider"></div><div class="section-label" style="margin-top:0">開發紀錄</div>${c.logs.length===0?'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">尚無記錄</div>':''}${logsHTML}${logsToggleHTML}${canLog?`<div class="add-log-row"><input class="log-input" id="log-inp-${id}" type="text" placeholder="記錄開發進度，含日期可設當日提醒…" onkeydown="if(event.key==='Enter')addLog('${id}')"><button class="btn-log" onclick="addLog('${id}')">新增</button></div><div class="log-hint">💡 記錄中寫入今天日期（如 ${TODAY} 或 ${TODAY.slice(5)}）會自動出現紅點提醒</div>`:''}${footerHTML}`;
@@ -1749,23 +1776,22 @@ function cardHTML(c){
    品牌回饋 (Brand Feedback) — 獨立於開發項目的第二個 tab
    ──────────────────────────────────────────────────────────── */
 let currentView='dev';
-const DASHBOARD_EMAILS=['ches.0301@gmail.com'];
-function canViewDashboard(email){return DASHBOARD_EMAILS.includes(email);}
+function canViewDashboard(email){return !!email&&canSee('dashboard',email);}
 function updateToolbarVisibility(){
-  const ro=isReadOnly(currentUserEmail);
   const exportBtn=document.getElementById('btn-export');if(exportBtn)exportBtn.style.display=currentView==='dev'?'':'none';
   const xlsxBtn=document.getElementById('btn-export-xlsx');if(xlsxBtn)xlsxBtn.style.display=['dev','print','yarn'].includes(currentView)?'':'none';
-  const importBtn=document.getElementById('btn-import');if(importBtn)importBtn.style.display=(currentView==='dev'&&!ro)?'':'none';
-  const addDevBtn=document.getElementById('btn-add-dev');if(addDevBtn)addDevBtn.style.display=(currentView==='dev'&&!ro)?'':'none';
-  const addFbBtn=document.getElementById('btn-add-feedback');if(addFbBtn)addFbBtn.style.display=(currentView==='feedback'&&!ro)?'':'none';
+  const importBtn=document.getElementById('btn-import');if(importBtn)importBtn.style.display=(currentView==='dev'&&canWrite('dev'))?'':'none';
+  const addDevBtn=document.getElementById('btn-add-dev');if(addDevBtn)addDevBtn.style.display=(currentView==='dev'&&canWrite('dev'))?'':'none';
+  const addFbBtn=document.getElementById('btn-add-feedback');if(addFbBtn)addFbBtn.style.display=(currentView==='feedback'&&canWrite('feedback'))?'':'none';
   const addPrintBtn=document.getElementById('btn-add-print');if(addPrintBtn)addPrintBtn.style.display=(currentView==='print'&&canWritePrint())?'':'none';
-  const addYarnBtn=document.getElementById('btn-add-yarn');if(addYarnBtn)addYarnBtn.style.display=(currentView==='yarn'&&!ro)?'':'none';
+  const addYarnBtn=document.getElementById('btn-add-yarn');if(addYarnBtn)addYarnBtn.style.display=(currentView==='yarn'&&canWrite('yarn'))?'':'none';
   const topSearch=document.getElementById('search-wrap');if(topSearch)topSearch.style.display=currentView==='dev'?'':'none';
-  const dashTab=document.getElementById('tab-dashboard');if(dashTab)dashTab.style.display=canViewDashboard(currentUserEmail)?'':'none';
+  ACCESS_TABS.forEach(([k])=>{const b=document.getElementById('tab-'+k);if(b)b.style.display=canSee(k)?'':'none';});
+  document.getElementById('tab-access').style.display=isAdminUser()?'':'none';
   updateCompareFloatButton();
 }
 function switchView(view){
-  if(view==='dashboard'&&!canViewDashboard(currentUserEmail))view='dev';
+  if(view==='access'?!isAdminUser():!canSee(view))view=accessPageTabs()[0]||'dev';
   currentView=view;
   document.getElementById('dev-view').style.display=view==='dev'?'block':'none';
   document.getElementById('feedback-view').style.display=view==='feedback'?'block':'none';
@@ -1775,6 +1801,10 @@ function switchView(view){
   document.getElementById('tab-yarn').classList.toggle('active',view==='yarn');
   document.getElementById('calc-view').style.display=view==='calc'?'block':'none';
   document.getElementById('dashboard-view').style.display=view==='dashboard'?'block':'none';
+  document.getElementById('access-view').style.display=view==='access'?'block':'none';
+  document.getElementById('tab-access').classList.toggle('active',view==='access');
+  document.getElementById('app-page').classList.toggle('acc-wide',view==='access');
+  if(view==='access')renderAccess();
   document.getElementById('tab-dev').classList.toggle('active',view==='dev');
   document.getElementById('tab-feedback').classList.toggle('active',view==='feedback');
   document.getElementById('tab-calc').classList.toggle('active',view==='calc');
@@ -1889,7 +1919,7 @@ function runLeadTimeCalc(){
 }
 
 /* ────────────────────────────────────────────────────────────
-   儀表板 (Dashboard) — 僅限 DASHBOARD_EMAILS 檢視，資料來源為開發項目，
+   儀表板 (Dashboard) — 僅限「權限」分頁開放的人檢視，資料來源為開發項目，
    純前端彙總，不寫入 Firestore
    ──────────────────────────────────────────────────────────── */
 const STALLED_DAYS=14;
@@ -1978,7 +2008,7 @@ function renderDashboard(){
     brandEl.innerHTML=brandList.length?brandList.map(([brand,d])=>`<div class="dash-list-row"><span>${brand}</span><span>${d.total} 項${d.overdue?`　<span style="color:#B3261E">逾期 ${d.overdue}</span>`:''}</span></div>`).join(''):'<div class="dash-empty">目前沒有進行中的項目</div>';
   }
 }
-function canEditFeedback(f){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||f.createdBy===currentUserEmail);}
+function canEditFeedback(f){return !!currentUserEmail&&canWrite('feedback')&&(ADMIN_EMAILS.includes(currentUserEmail)||f.createdBy===currentUserEmail);}
 function buildFeedbackFilters(){
   document.getElementById('feedback-status-chips').innerHTML=
     `<label class="filter-chip" id="chip-fstatus-today" onclick="toggleFeedbackStatus('today')"><span class="dot"></span>今日</label>`+
@@ -1995,7 +2025,7 @@ function buildFeedbackBrandOptions(){
 function buildFeedbackCreatorOptions(){
   const sel=document.getElementById('feedback-creator-filter');if(!sel)return;
   const current=sel.value;
-  const creatorEmails=ALLOWED_EMAILS.filter(e=>!READONLY_EMAILS.includes(e));
+  const creatorEmails=editorsOf('feedback');
   sel.innerHTML='<option value="">全部建立者</option>'+creatorEmails.map(e=>`<option value="${e}">${displayName(e)}</option>`).join('');
   sel.value=creatorEmails.includes(current)?current:'';
 }
@@ -2031,7 +2061,7 @@ function toggleFeedbackDateRange(n){activeFeedbackDateRanges.has(n)?activeFeedba
 function toggleFeedbackAll(){activeFeedbackStatuses.clear();activeFeedbackDateRanges.clear();const bf=document.getElementById('feedback-brand-filter');if(bf)bf.value='';const cf=document.getElementById('feedback-creator-filter');if(cf)cf.value='';syncFeedbackChips();renderFeedback();}
 function setFeedbackStatus(id,s){
   const f=feedbackList.find(x=>x.id===id);
-  if(isReadOnly(currentUserEmail)||(f&&!canEditFeedback(f))){showToast('✗ 你沒有權限修改這筆資料');return;}
+  if(!canWrite('feedback')||(f&&!canEditFeedback(f))){showToast('✗ 你沒有權限修改這筆資料');return;}
   feedbackRef.doc(id).update({status:s,updatedAt:TODAY}).catch(err=>showToast('✗ 更新失敗：'+err.message));
 }
 function toggleFeedbackCard(id){openFeedbackCardId=openFeedbackCardId===id?null:id;renderFeedback();}
@@ -2108,7 +2138,7 @@ function openFeedbackModal(id=null){
 }
 function closeFeedbackModal(){document.getElementById('feedback-modal-bg').style.display='none';editingFeedbackId=null;}
 function saveFeedback(){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');closeFeedbackModal();return;}
+  if(!canWrite('feedback')){showToast('✗ 唯讀帳號無法新增或編輯');closeFeedbackModal();return;}
   const brand=document.getElementById('fb-brand').value.trim();if(!brand){document.getElementById('fb-brand').focus();return;}
   if(editingFeedbackId){
     const existing=feedbackList.find(x=>x.id===editingFeedbackId);
@@ -2534,7 +2564,7 @@ const activeYarnStatuses=new Set(YARN_DEFAULT_STATUSES),activeYarnFuncs=new Set(
 try{const g=localStorage.getItem('dt_yarnGroupBy');if(['none','supplier','status'].includes(g))yarnGroupBy=g;}catch(e){}
 
 function normalizeYarnItem(y){return {...y,spec:spandexText(y.spec),functions:Array.isArray(y.functions)?y.functions:[],logs:y.logs||[],status:YARN_STATUSES.includes(y.status)?y.status:(YARN_OLD_STATUS_MAP[y.status]||'評估中')};}
-function canEditYarn(y){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||y.createdBy===currentUserEmail);}
+function canEditYarn(y){return !!currentUserEmail&&canWrite('yarn')&&(ADMIN_EMAILS.includes(currentUserEmail)||y.createdBy===currentUserEmail);}
 function yarnFuncOptions(){const s=new Set(YARN_DEFAULT_FUNCS);yarnList.forEach(y=>y.functions.forEach(f=>f&&s.add(f)));return [...s];}
 function yarnPriceText(y){if(y.price===''||y.price==null)return '';return `TWD ${y.price}/kg`;}
 /* ── 報價有效期：一律 = 報價日期 + 3 個月（系統計算，不能手動修改）── */
@@ -2705,7 +2735,7 @@ function yarnCardHTML(y){
 }
 function devItemLine(c,extra){return `<div class="linked-item"><div class="li-main"><a onclick="jumpToDevItem('${c.id}')">${escHtml(c.article||'(無 Article#)')}</a> <span class="li-sub">${escHtml(c.brand||'')}${c.family?' · '+escHtml(c.family):''} · ${escHtml(c.status||'')}</span></div>${extra||''}</div>`;}
 function yarnBodyHTML(y){
-  const editable=canEditYarn(y),canLog=!isReadOnly(currentUserEmail),canCreate=!isReadOnly(currentUserEmail);
+  const editable=canEditYarn(y),canLog=canWrite('yarn'),canCreate=canWrite('yarn');
   const link=y.link&&/^https?:\/\//i.test(y.link)?`<a href="${escHtml(y.link)}" target="_blank" rel="noopener">開啟</a>`:escHtml(y.link||'');
   const info=[['紗廠',y.supplier],['紗線規格',y.spec],['紗名／型號',y.name],['最新報價',yarnPriceText(y)?yarnPriceText(y)+(y.priceDate?'（'+y.priceDate+' 報價，有效至 '+yarnValidUntil(y)+'）':''):''],['MOQ',y.moq?(/kg$/i.test(String(y.moq).trim())?y.moq:y.moq+' kg'):''],['大貨交期',y.lead],['建立者',displayName(y.createdBy)]].filter(([,v])=>v&&String(v).trim()).map(([k,v])=>`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`).join('')+(link?`<div class="info-item">規格書：<strong>${link}</strong></div>`:'');
   const note=y.note?`<div class="info-item-block">用途／想法：<strong>${escHtml(y.note).replace(/\n/g,'<br>')}</strong></div>`:'';
@@ -2718,7 +2748,7 @@ function yarnBodyHTML(y){
   const linkedHTML=linked.length?`<div class="linked-list">${linked.map(({c})=>devItemLine(c)).join('')}</div>`:'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">還沒有開發項目使用這支紗</div>';
   const sugg=suggestedDevItems(y);
   const suggHTML=sugg.length?`<div class="section-label">可能相關的開發項目 <span class="mf-hint">紗廠＋紗規相符，尚未連結</span></div><div class="linked-list">${sugg.map(({c,i})=>devItemLine(c,canEdit(c)?`<button class="btn-log" onclick="bindYarnToDev('${y.id}','${c.id}',${i})">連結</button>`:'<span class="li-sub">需建立者連結</span>')).join('')}</div>`:'';
-  const createBtn=canCreate&&y.status!=='暫不考慮'?`<button class="btn-edit-c" onclick="createDevFromYarn('${y.id}')"><i class="ti ti-plus"></i> 用這支紗建立開發項目</button>`:'';
+  const createBtn=canWrite('dev')&&y.status!=='暫不考慮'?`<button class="btn-edit-c" onclick="createDevFromYarn('${y.id}')"><i class="ti ti-plus"></i> 用這支紗建立開發項目</button>`:'';
   const logsExpanded=expandedYarnLogIds.has(y.id),logs=logsExpanded?y.logs:y.logs.slice(0,LOG_PREVIEW_COUNT);
   const logsHTML=logs.map(l=>`<div class="log-entry"><div class="log-view" id="log-view-${l.id}"><span class="log-date-badge"><span>${l.date}</span></span><span class="log-text-display">${escHtml(l.text).replace(/\n/g,'<br>')}</span>${canLog?`<div class="log-actions"><button class="log-icon-btn" onclick="startEditLog('${y.id}','${l.id}')"><i class="ti ti-pencil"></i></button><button class="log-icon-btn del" onclick="deleteYarnLog('${y.id}','${l.id}')"><i class="ti ti-trash"></i></button></div>`:''}</div><div class="log-edit-form" id="log-form-${l.id}"><textarea class="log-edit-textarea" id="log-edit-text-${l.id}" rows="3">${escHtml(l.text)}</textarea><div class="log-edit-row"><input class="log-edit-date" type="date" id="log-edit-date-${l.id}" value="${l.date}"><button class="btn-save-log" onclick="saveYarnLogEdit('${y.id}','${l.id}')">儲存</button><button class="btn-cancel-log" onclick="cancelEditLog('${l.id}')">取消</button></div></div></div>`).join('');
   const logsToggle=y.logs.length>LOG_PREVIEW_COUNT?`<button class="btn-log-toggle" onclick="toggleYarnLogsExpand('${y.id}')">${logsExpanded?'收合紀錄':'展開全部 '+y.logs.length+' 筆紀錄'}</button>`:'';
@@ -2811,13 +2841,13 @@ function guardYarnEdit(id){const y=yarnList.find(x=>x.id===id);if(!y)return null
 function setYarnField(id,f,v){const y=guardYarnEdit(id);if(!y)return;yarnRef.doc(id).update({[f]:v,updatedAt:TODAY}).catch(err=>showToast('✗ 更新失敗：'+err.message));}
 function saveYarnNext(id){const y=guardYarnEdit(id);if(!y)return;yarnRef.doc(id).update({nextStep:document.getElementById('ynext-'+id).value.trim(),nextDate:document.getElementById('ynextdate-'+id).value,updatedAt:TODAY}).then(()=>showToast('✓ 已更新下一步')).catch(err=>showToast('✗ 更新失敗：'+err.message));}
 function addYarnLog(id){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增紀錄');return;}
+  if(!canWrite('yarn')){showToast('✗ 唯讀帳號無法新增紀錄');return;}
   const inp=document.getElementById('ylog-inp-'+id);const text=inp.value.trim();if(!text)return;
   const y=yarnList.find(x=>x.id===id);if(!y)return;inp.value='';
   yarnRef.doc(id).update({logs:[{id:newLogId(),date:TODAY,text},...y.logs],updatedAt:TODAY}).catch(err=>showToast('✗ 新增紀錄失敗：'+err.message));
 }
-function deleteYarnLog(id,lid){if(isReadOnly(currentUserEmail))return;const y=yarnList.find(x=>x.id===id);if(!y)return;yarnRef.doc(id).update({logs:y.logs.filter(l=>l.id!==lid)}).catch(err=>showToast('✗ 刪除紀錄失敗：'+err.message));}
-function saveYarnLogEdit(id,lid){if(isReadOnly(currentUserEmail))return;const y=yarnList.find(x=>x.id===id);if(!y)return;const t=document.getElementById('log-edit-text-'+lid).value.trim(),d=document.getElementById('log-edit-date-'+lid).value;if(!t)return;yarnRef.doc(id).update({logs:y.logs.map(l=>l.id===lid?{...l,text:t,date:d||l.date}:l)}).catch(err=>showToast('✗ 更新紀錄失敗：'+err.message));}
+function deleteYarnLog(id,lid){if(!canWrite('yarn'))return;const y=yarnList.find(x=>x.id===id);if(!y)return;yarnRef.doc(id).update({logs:y.logs.filter(l=>l.id!==lid)}).catch(err=>showToast('✗ 刪除紀錄失敗：'+err.message));}
+function saveYarnLogEdit(id,lid){if(!canWrite('yarn'))return;const y=yarnList.find(x=>x.id===id);if(!y)return;const t=document.getElementById('log-edit-text-'+lid).value.trim(),d=document.getElementById('log-edit-date-'+lid).value;if(!t)return;yarnRef.doc(id).update({logs:y.logs.map(l=>l.id===lid?{...l,text:t,date:d||l.date}:l)}).catch(err=>showToast('✗ 更新紀錄失敗：'+err.message));}
 // 用到某支紗的開發項目存檔時：還在「評估中」的紗，自動改成「已用於開發」（僅限有權限的人）
 function markYarnsUsed(ids){
   if(!yarnRef)return;
@@ -2831,7 +2861,7 @@ function bindYarnToDev(yid,devId,rowIdx){
 }
 function createDevFromYarn(yid){
   const y=yarnList.find(x=>x.id===yid);if(!y)return;
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增');return;}
+  if(!canWrite('dev')){showToast('✗ 唯讀帳號無法新增');return;}
   switchView('dev');openModal();
   setYarnEditor([{pct:'',brand:y.supplier||'',spec:y.spec||'',yarnId:y.id}],'');
   document.getElementById('modal-title').textContent='新增項目（已帶入紗線：'+(y.supplier||'')+' '+(y.spec||'')+'）';
@@ -2915,7 +2945,7 @@ function applyYarnPaste(){
   showToast(got.length?'✓ 已填入：'+got.join('、')+'，請確認':'沒有辨識到可填入的內容');
 }
 function openYarnModal(id=null,copyFrom=null){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');return;}
+  if(!canWrite('yarn')){showToast('✗ 唯讀帳號無法新增或編輯');return;}
   const src=id?yarnList.find(x=>x.id===id):copyFrom;
   if(id&&src&&!canEditYarn(src)){showToast('✗ 只有建立者可以編輯這筆資料');return;}
   editingYarnId=id;
@@ -2946,7 +2976,7 @@ function openYarnModal(id=null,copyFrom=null){
 function closeYarnModal(){document.getElementById('yarn-modal-bg').style.display='none';editingYarnId=null;}
 function duplicateYarn(id){const y=yarnList.find(x=>x.id===id);if(y)openYarnModal(null,y);}
 function saveYarn(){
-  if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');closeYarnModal();return;}
+  if(!canWrite('yarn')){showToast('✗ 唯讀帳號無法新增或編輯');closeYarnModal();return;}
   let supplier=document.getElementById('y-supplier').value.replace(/\s+/g,' ').trim();
   if(!yarnSpecManual){const c=composeSpecFromParts(readSpecParts());if(c)document.getElementById('y-spec').value=c;}
   const spec=canonSpec(document.getElementById('y-spec').value);
@@ -3121,16 +3151,148 @@ setupBackdropClose('yarn-modal-bg',closeYarnModal);
 /* ────────────────────────────────────────────────────────────
    登入驗證：只有登入且信箱在白名單內的人，才能讀取/編輯 Firestore 資料
    ──────────────────────────────────────────────────────────── */
+// 以下名單只作為尚未啟用「權限」分頁時的預設值；啟用後以 Firestore access 為準
 const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
 const ADMIN_EMAILS=['ches.0301@gmail.com'];
 const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
 // 只在印花開發有編輯權限的帳號（其他分頁唯讀）
 const PRINT_ONLY_EDITORS=['celinetsaiyuyuang@gmail.com'];
-function canWritePrint(){return !!currentUserEmail&&(!isReadOnly(currentUserEmail)||PRINT_ONLY_EDITORS.includes(currentUserEmail));}
+const COST_ONLY_EDITORS=['emilchen0920@gmail.com','clairelin2260@gmail.com'];
+function canWritePrint(){return canWrite('print');}
 const USER_NAMES={'ches.0301@gmail.com':'Chester GM','chesterh.yy@gmail.com':'Chester','peter93133@gmail.com':'Peter','joanna0112032@gmail.com':'Joanna','clairelove1818@gmail.com':'Claire','brendaramirezly@gmail.com':'Brenda','anre0630@gmail.com':'Andy','ailsalin0615@gmail.com':'Elsa','vivianyuyuang@gmail.com':'Vivian','celinetsaiyuyuang@gmail.com':'Celine','emilchen0920@gmail.com':'Emil','clairelin2260@gmail.com':'Claire Lin'};
-function isReadOnly(email){return READONLY_EMAILS.includes(email);}
 let currentUserEmail=null;
-function canEdit(c){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||c.createdBy===currentUserEmail);}
+/* ────────────────────────────────────────────────────────────
+   分頁權限 (Access) — 資料存在 Firestore 的 access/{email}
+   {name, active, tabs:{dev|print|yarn|cost|feedback|calc|dashboard: 'edit'|'view'|'none'}}
+   資料庫規則讀同一份資料，所以在「權限」分頁更新後立即生效，不需要改程式或規則。
+   只有管理員 (ADMIN_EMAILS) 能看到並修改；管理員本身固定為全部權限，避免把自己鎖在外面。
+   停用的人保留紀錄（歷史資料仍顯示姓名），不刪除。
+   ──────────────────────────────────────────────────────────── */
+const ACCESS_TABS=[['dev','開發項目'],['print','印花開發'],['yarn','紗線庫'],['cost','成本表'],['feedback','品牌回饋'],['calc','試算工具',true],['dashboard','儀表板',true]];
+const ACCESS_LABELS={edit:'可編輯',view:'可看',none:'不可看'};
+const ACCESS_VIEW_ALL={dev:'view',print:'view',yarn:'view',cost:'none',feedback:'view',calc:'view',dashboard:'none'};
+let accessDocs=new Map(),accessOwnUnsub=null,accessListUnsub=null,accessListState='idle',accessDraft=new Map(),accessSig='',accessSaving=false;
+const isAdminUser=()=>ADMIN_EMAILS.includes(currentUserEmail);
+// 尚未寫入資料庫前的預設值（＝原本寫在程式裡的名單）
+function builtInTabs(email){
+  if(!ALLOWED_EMAILS.includes(email))return {};
+  const t=READONLY_EMAILS.includes(email)?{...ACCESS_VIEW_ALL}:{dev:'edit',print:'edit',yarn:'edit',cost:'edit',feedback:'edit',calc:'view',dashboard:'none'};
+  if(PRINT_ONLY_EDITORS.includes(email))t.print='edit';
+  if(COST_ONLY_EDITORS.includes(email))t.cost='edit';
+  return t;
+}
+function accessTabsOf(email){const d=accessDocs.get(email);return d?(d.active===false?{}:d.tabs||{}):builtInTabs(email);}
+function tabLevel(tab,email=currentUserEmail){if(!email)return 'none';if(ADMIN_EMAILS.includes(email))return 'edit';const v=accessTabsOf(email)[tab];return v==='edit'||v==='view'?v:'none';}
+const canSee=(tab,email)=>tabLevel(tab,email)!=='none',canWrite=(tab,email)=>tabLevel(tab,email)==='edit';
+function accessPeople(){return [...new Set([...ADMIN_EMAILS,...accessDocs.keys(),...ALLOWED_EMAILS])];}
+function editorsOf(tab){return accessPeople().filter(e=>canWrite(tab,e));}
+const accessPageTabs=()=>ACCESS_TABS.map(([k])=>k).filter(k=>document.getElementById('tab-'+k)&&canSee(k));
+const accessRef=()=>firebase.firestore().collection('access');
+function startAccess(user){
+  stopAccess();
+  accessOwnUnsub=accessRef().doc(user.email).onSnapshot(s=>{
+    if(s.exists)accessDocs.set(user.email,s.data());else accessDocs.delete(user.email);
+    applyAccess(user);
+  },()=>applyAccess(user));
+}
+function attachAccessList(){
+  if(accessListUnsub)return;accessListState='loading';
+  accessListUnsub=accessRef().onSnapshot(snap=>{accessListState='ok';accessDocs=new Map(snap.docs.map(d=>[d.id,d.data()]));if(currentUserEmail)refreshAccessViews();},()=>{accessListState='denied';accessListUnsub=null;if(currentView==='access')renderAccess();});
+}
+function stopAccess(){if(accessOwnUnsub)accessOwnUnsub();if(accessListUnsub)accessListUnsub();accessOwnUnsub=accessListUnsub=null;accessListState='idle';accessDocs=new Map();accessDraft=new Map();accessSig='';}
+function detachAllData(){detachFirestoreListener();detachFeedbackListener();detachPrintListener();detachYarnListener();if(typeof detachCostListener==='function')detachCostListener();}
+// 依目前權限決定要讀哪些資料、顯示哪些分頁；權限變更時即時重跑
+function applyAccess(user){
+  currentUserEmail=user.email;
+  if(!accessPageTabs().length){
+    currentUserEmail=null;detachAllData();if(accessListUnsub){accessListUnsub();accessListUnsub=null;}
+    document.getElementById('unauthorized-email').textContent=user.email;showScreen('unauthorized');return;
+  }
+  document.getElementById('user-email-display').textContent=displayName(user.email);showScreen('app');
+  const need=(on,attach,detach)=>{on?attach():detach();};
+  need(canSee('dev')||canSee('dashboard'),attachFirestoreListener,detachFirestoreListener);
+  need(canSee('feedback'),attachFeedbackListener,detachFeedbackListener);
+  need(canSee('print'),attachPrintListener,detachPrintListener);
+  need(canSee('yarn')||canSee('cost')||canWrite('dev'),attachYarnListener,detachYarnListener);
+  if(typeof attachCostListener==='function')need(canSee('cost'),attachCostListener,detachCostListener);
+  attachAccessList();refreshAccessViews();
+}
+function refreshAccessViews(){
+  const sig=JSON.stringify([currentUserEmail,ACCESS_TABS.map(([k])=>tabLevel(k)),accessPeople().map(e=>[e,displayName(e),canWrite('dev',e),canWrite('feedback',e),canWrite('cost',e)])]);
+  if(currentView==='access')renderAccess();
+  if(sig===accessSig)return;accessSig=sig;
+  document.getElementById('user-email-display').textContent=displayName(currentUserEmail);
+  if(currentView==='access'?!isAdminUser():!canSee(currentView))switchView(accessPageTabs()[0]);else updateToolbarVisibility();
+  render();renderFeedback();renderPrints();renderYarns();if(typeof renderCosts==='function')renderCosts();
+}
+
+/* ── 權限分頁 ── */
+const accessBase=e=>{const d=accessDocs.get(e);return {name:displayName(e)===e?'':displayName(e),active:d?d.active!==false:ALLOWED_EMAILS.includes(e),tabs:Object.fromEntries(ACCESS_TABS.map(([k])=>[k,tabLevel(k,e)]))};};
+const accessRow=e=>accessDraft.get(e)||accessBase(e);
+const accessSeeded=()=>accessDocs.size>0;
+function accessDiff(e){
+  const a=accessDraft.get(e);if(!a)return [];if(a.isNew)return ['新增：'+(ACCESS_TABS.filter(([k])=>a.tabs[k]!=='none').map(([k,l])=>l+ACCESS_LABELS[a.tabs[k]]).join('、')||'尚未給任何權限')];
+  const b=accessBase(e),out=[];
+  if(a.active!==b.active)out.push(a.active?'恢復使用':'停用');
+  if(a.name!==b.name)out.push(`姓名 ${b.name||'（空）'} → ${a.name||'（空）'}`);
+  if(a.active)ACCESS_TABS.forEach(([k,l])=>{if(a.tabs[k]!==b.tabs[k])out.push(`${l} ${ACCESS_LABELS[b.tabs[k]]} → ${ACCESS_LABELS[a.tabs[k]]}`);});
+  return out;
+}
+function editAccess(e,fn){const r=accessRow(e),d={...r,tabs:{...r.tabs}};fn(d);accessDraft.set(e,d);if(!d.isNew&&!accessDiff(e).length)accessDraft.delete(e);}
+function setAccessLevel(i,k,v){editAccess(accessShown[i],d=>{d.tabs[k]=v;});renderAccess();}
+function setAccessName(i,v){editAccess(accessShown[i],d=>{d.name=v.trim();});renderAccessBar();}
+function setAccessActive(i,on){const e=accessShown[i];if(accessRow(e).isNew){accessDraft.delete(e);}else editAccess(e,d=>{d.active=on;d.tabs=on?{...ACCESS_VIEW_ALL}:Object.fromEntries(ACCESS_TABS.map(([k])=>[k,'none']));});renderAccess();}
+function resetAccess(){accessDraft=new Map();renderAccess();}
+let accessShown=[];
+function accessCell(i,e,[k,label,viewOnly],r,locked){
+  const v=r.tabs[k],lv=viewOnly&&v==='edit'?'view':v,changed=accessDraft.has(e)&&!r.isNew&&accessBase(e).tabs[k]!==v;
+  if(locked)return `<td><span class="acc-fixed">${viewOnly?'可看':'可編輯'}</span></td>`;
+  if(!r.active)return '<td><span class="ysub">—</span></td>';
+  return `<td><select class="acc-sel ${lv}${changed?' chg':''}" aria-label="${escHtml((r.name||e)+' '+label)}" onchange="setAccessLevel(${i},'${k}',this.value)">${(viewOnly?['view','none']:['edit','view','none']).map(o=>`<option value="${o}"${o===lv?' selected':''}>${ACCESS_LABELS[o]}</option>`).join('')}</select></td>`;
+}
+function renderAccess(){
+  const el=document.getElementById('access-body');if(!el||!isAdminUser())return;
+  const all=[...new Set([...accessPeople(),...accessDraft.keys()])],rank=e=>ADMIN_EMAILS.includes(e)?0:(accessRow(e).isNew?1:(accessRow(e).active?2:3));
+  accessShown=all.map((e,i)=>({e,i})).sort((a,b)=>rank(a.e)-rank(b.e)||a.i-b.i).map(o=>o.e);
+  const ready=accessListState==='ok'&&accessSeeded();
+  const banner=accessListState==='denied'?'<div class="acc-note warn">資料庫規則還沒開放權限設定，下表是目前寫在程式裡的名單，暫時不能修改。</div>':(accessListState==='ok'&&!accessSeeded()?`<div class="acc-note">下表是目前寫在程式裡的名單。啟用後會把這 ${accessPeople().length} 人的現有權限寫入資料庫，之後就能直接在這裡修改。 <button type="button" class="btn-log" onclick="seedAccess()">啟用權限管理</button></div>`:'');
+  const rows=accessShown.map((e,i)=>{
+    const r=accessRow(e),admin=ADMIN_EMAILS.includes(e);
+    return `<tr class="${r.active?'':'off'}${accessDraft.has(e)?' dirty':''}"><td class="acc-who">${admin||!r.active?`<div class="acc-name">${escHtml(r.name||e)}</div>`:`<input type="text" value="${escHtml(r.name)}" placeholder="姓名" aria-label="姓名" onchange="setAccessName(${i},this.value)">`}<div class="ysub">${escHtml(e)}</div></td>${ACCESS_TABS.map(t=>accessCell(i,e,t,r,admin)).join('')}<td class="acc-act">${admin?'<span class="ysub">管理員</span>':(r.isNew?`<button type="button" class="link-btn" onclick="setAccessActive(${i},false)">取消</button>`:(r.active?`<button type="button" class="link-btn" onclick="setAccessActive(${i},false)">停用</button>`:`<button type="button" class="link-btn" onclick="setAccessActive(${i},true)">恢復</button>`))}</td></tr>`;
+  }).join('');
+  const like=accessShown.filter(e=>!ADMIN_EMAILS.includes(e)&&accessRow(e).active&&!accessRow(e).isNew);
+  const hist=[];accessDocs.forEach((d,e)=>(d.history||[]).forEach(h=>hist.push({...h,e})));hist.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const add=ready?`<div class="acc-add"><strong>新增人員</strong><input id="acc-new-name" type="text" placeholder="姓名" aria-label="姓名"><input id="acc-new-email" type="email" placeholder="Google 帳號，例：name@gmail.com" aria-label="Google 帳號" onkeydown="if(event.key==='Enter')addAccessPerson()"><select id="acc-new-like" aria-label="權限比照"><option value="">全部可看（成本表、儀表板除外）</option>${like.map(e=>`<option value="${escHtml(e)}">比照 ${escHtml(accessRow(e).name||e)}</option>`).join('')}</select><button type="button" class="btn-log" onclick="addAccessPerson()">加入</button></div>`:'';
+  el.innerHTML=`${banner}${add}<div class="ytable-wrap"><table class="ytable acc-table"><thead><tr><th>人員</th>${ACCESS_TABS.map(([,l])=>`<th>${l}</th>`).join('')}<th></th></tr></thead><tbody class="${ready?'':'locked'}"${ready?'':' inert'}>${rows}</tbody></table></div><div id="access-bar"></div><div class="acc-help">「可編輯」可以新增資料並修改自己建立的項目，管理員可以修改全部。「可看」只能瀏覽。成本表「可編輯」的人也能更新紗線庫的紗價。印花開發的圖片上傳權限另由 Storage 規則控管。</div>${hist.length?`<details class="acc-hist"><summary>變更紀錄</summary>${hist.slice(0,30).map(h=>`<div><span class="ysub">${escHtml(String(h.at).slice(0,16).replace('T',' '))}　${escHtml(displayName(h.by))}</span>　<strong>${escHtml(displayName(h.e))}</strong>：${escHtml(h.text)}</div>`).join('')}</details>`:''}`;
+  renderAccessBar();
+}
+function renderAccessBar(){
+  const bar=document.getElementById('access-bar');if(!bar)return;
+  const ch=[...accessDraft.keys()].map(e=>({e,d:accessDiff(e)})).filter(o=>o.d.length);
+  bar.innerHTML=ch.length?`<div class="acc-bar"><div><strong>尚未儲存的變更</strong>${ch.map(({e,d})=>`<div>${escHtml(accessRow(e).name||e)}：${escHtml(d.join('；'))}</div>`).join('')}</div><div class="acc-bar-btn"><button type="button" class="btn-cancel" onclick="resetAccess()">還原</button><button type="button" class="btn-confirm" onclick="saveAccess()">儲存</button></div></div>`:'';
+}
+function addAccessPerson(){
+  const name=document.getElementById('acc-new-name').value.trim(),email=document.getElementById('acc-new-email').value.trim().toLowerCase(),like=document.getElementById('acc-new-like').value;
+  if(!name){showToast('請填寫姓名');document.getElementById('acc-new-name').focus();return;}
+  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)){showToast('請填寫正確的 Google 帳號');document.getElementById('acc-new-email').focus();return;}
+  if(accessShown.includes(email)){showToast(accessRow(email).active?'這個帳號已在名單內':'這個帳號已停用，請在下方按「恢復」');return;}
+  accessDraft.set(email,{isNew:true,active:true,name,tabs:like?{...accessRow(like).tabs}:{...ACCESS_VIEW_ALL}});renderAccess();
+}
+function localStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+function accessDoc(e,r,text){const tabs={};ACCESS_TABS.forEach(([k,,vo])=>{const v=r.active?r.tabs[k]:'none';tabs[k]=vo&&v==='edit'?'view':v;});const old=accessDocs.get(e)||{};return {name:r.name||e,active:r.active,tabs,updatedAt:localStamp(),updatedBy:currentUserEmail,history:[{at:localStamp(),by:currentUserEmail,text},...(old.history||[])].slice(0,30)};}
+function commitAccess(list,msg){
+  if(accessSaving||!isAdminUser())return;accessSaving=true;
+  const batch=firebase.firestore().batch();list.forEach(([e,d])=>batch.set(accessRef().doc(e),d));
+  batch.commit().then(()=>{accessSaving=false;list.forEach(([e])=>accessDraft.delete(e));renderAccess();showToast(msg);}).catch(err=>{accessSaving=false;showToast('✗ 沒有儲存：'+err.message);});
+}
+function seedAccess(){commitAccess(accessPeople().map(e=>[e,accessDoc(e,accessBase(e),'啟用權限管理，沿用原有權限')]),'✓ 已啟用權限管理');}
+function saveAccess(){
+  if(document.activeElement)document.activeElement.blur();
+  const list=[...accessDraft.keys()].filter(e=>!ADMIN_EMAILS.includes(e)&&accessDiff(e).length).map(e=>[e,accessDoc(e,accessRow(e),accessDiff(e).join('；'))]);
+  if(list.length)commitAccess(list,`✓ 已更新 ${list.length} 人的權限，立即生效`);
+}
+
+function canEdit(c){return !!currentUserEmail&&canWrite('dev')&&(ADMIN_EMAILS.includes(currentUserEmail)||c.createdBy===currentUserEmail);}
 let itemsRef=null;
 let unsubscribeItems=null;
 let feedbackRef=null;
@@ -3197,31 +3359,9 @@ if(firebaseConfig.apiKey==='YOUR_API_KEY'){
   firebase.initializeApp(firebaseConfig);
   firebase.auth().onAuthStateChanged(user=>{
     if(!user){
-      currentUserEmail=null;
-      showScreen('login');
-      detachFirestoreListener();
-      detachFeedbackListener();
-      detachPrintListener();
-      detachYarnListener();
-    } else if(!ALLOWED_EMAILS.includes(user.email)){
-      currentUserEmail=null;
-      document.getElementById('unauthorized-email').textContent=user.email;
-      showScreen('unauthorized');
-      detachFirestoreListener();
-      detachFeedbackListener();
-      detachPrintListener();
-      detachYarnListener();
-    } else {
-      currentUserEmail=user.email;
-      document.getElementById('user-email-display').textContent=displayName(user.email);
-      showScreen('app');
-      updateToolbarVisibility();
-      attachFirestoreListener();
-      attachFeedbackListener();
-      attachPrintListener();
-      renderPrints();
-      attachYarnListener();
-      renderYarns();
+      currentUserEmail=null;showScreen('login');detachAllData();stopAccess();
+    }else{
+      startAccess(user);
     }
   });
 }
