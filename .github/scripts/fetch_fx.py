@@ -1,10 +1,14 @@
 """抓財政部關務署「每旬報關匯率」（政府開放資料 https://data.gov.tw/dataset/6708），存成 data/fx-customs.json 給成本表使用。
 只有內容或狀態改變時才寫檔；抓取失敗時保留上一次成功的匯率。"""
-import json, pathlib, re, time, urllib.request
+import json, pathlib, re, socket, time, urllib.request
 from datetime import datetime, timedelta, timezone
 
 URL = "https://portal.sw.nat.gov.tw/APGQ/GC331!downLoad?formBean.downLoadFile=CURRENT_JSON"
 OUT = pathlib.Path("data/fx-customs.json")
+
+# GitHub 的主機沒有 IPv6，只用 IPv4 連線
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda host, port, family=0, *a, **k: _gai(host, port, socket.AF_INET, *a, **k)
 
 
 def iso(v):
@@ -35,7 +39,7 @@ def fetch():
             with urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "dev-tracker-fx/1.0"}), timeout=40) as r:
                 return r.read().decode("utf-8-sig", "replace")
         except Exception as e:
-            err = e
+            err = RuntimeError(f"{type(e).__name__}: {getattr(e, 'reason', e)!r}")
             time.sleep(8 * (i + 1))
     raise err
 
