@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.cost-beta5">
+<meta name="app-version" content="2026-12-27.cost-beta6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker（成本表 Beta）</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -428,6 +428,12 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .cs-build .out{font-size:12.5px;margin-top:7px;color:var(--color-text-secondary);}
 .cs-yarn-foot{display:flex;justify-content:space-between;align-items:center;padding-top:6px;}
 .cs-yarn-foot .yarn-total{margin-top:0;}
+.cs-costs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-bottom:14px;}
+.cs-cost{background:#F3F2FD;border-radius:8px;padding:9px 12px;min-width:0;}
+.cs-cost .l{font-size:12px;color:var(--color-text-secondary);}
+.cs-cost .n{font-size:17px;font-weight:600;color:#3C3489;font-variant-numeric:tabular-nums;line-height:1.5;}
+.cs-cost .n.no{color:var(--color-text-tertiary);font-weight:400;}
+.cs-cost .u{font-size:12px;color:var(--color-text-secondary);min-height:1.4em;}
 .cs-foot{align-items:center;}
 .cs-sum{flex:1;min-width:0;font-size:14px;color:var(--color-text-primary);line-height:1.5;}
 .cs-sum strong{font-weight:600;font-variant-numeric:tabular-nums;}
@@ -465,7 +471,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .requote-act input{width:96px;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);}
 @media (max-width:760px){.cs-build .g{grid-template-columns:repeat(3,minmax(0,1fr));}.cs-build,.cs-hint{margin-left:0;}.cs-hint{padding-left:0;}}
 @media (max-width:640px){
-  .mf-grid.cs-half,.mf-grid.cs-top{grid-template-columns:repeat(2,minmax(0,1fr));}.cs-top>:last-child{grid-column:1/-1;}
+  .mf-grid.cs-half,.mf-grid.cs-top{grid-template-columns:repeat(2,minmax(0,1fr));}.cs-top>:last-child{grid-column:1/-1;}.cs-costs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
   .cs-yline{grid-template-columns:62px minmax(0,1fr) 74px 26px;gap:6px;}
   .cs-foot{flex-wrap:wrap;}.cs-sum{flex:1 0 100%;}.modal-wide .cs-foot button{flex:1;}
   .ctable .c-hide{display:none;}
@@ -1056,7 +1062,8 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         </div>
         <div class="field"><label for="cs-note">其他備註</label><input id="cs-note" type="text"></div>
       </div>
-      <div class="mf-sec">報價</div>
+      <div class="mf-sec">成本與報價 <span class="mf-hint">成本自動計算；資料填齊到哪一段，就先顯示到哪一段</span></div>
+      <div class="cs-costs" id="cs-costs"></div>
       <div class="mf-grid c2 cs-half">
         <div class="field"><label for="cs-fx">匯率（NT／US$）</label><input id="cs-fx" type="number" min="0" step="any" inputmode="decimal" placeholder="例：31" oninput="paintFxHint();recalcCostModal()"><div class="field-hint" id="cs-fx-hint"></div></div>
         <div class="field"><label for="cs-quote">報價</label><div class="cs-quote-row"><input id="cs-quote" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8.5" oninput="recalcCostModal()"><select id="cs-basis" aria-label="報價單位" onchange="recalcCostModal()"><option value="yard">US$/Y</option><option value="meter">US$/M</option></select></div></div>
@@ -3552,7 +3559,10 @@ function recalcCostModal(){
   costRows.forEach((r,i)=>{const [cls,h]=costRowHint(i,ref),el=csEl('cs-hint-'+i);el.className='cs-hint'+(cls?' '+cls:'');el.innerHTML=h;});
   const total=d.yarnRows.reduce((t,r)=>t+cNum(r.pct),0),tEl=csEl('cs-yarn-total');tEl.textContent=total?`比例合計 ${trimNum(total)}%`:'';tEl.classList.toggle('warn',Math.abs(total-100)>0.5);
   const miss=costMissing(d),c=calcCost(d),u=d.basis==='meter'?'M':'Y',v=d.basis==='meter'?c.costUsdM:c.costUsdY;
-  csEl('cs-sum').innerHTML=miss.length?`<span class="miss">缺 ${miss.join('、')}</span><br><span class="sub">可先存檔，補齊後顯示成本</span>`:`成本 <strong>US$${fmtN(v)}/${u}</strong>　利潤 <strong${c.margin<0?' style="color:#B3261E"':''}>${c.margin==null?'未填報價':fmtPct(c.margin)}</strong><br><span class="sub">胚價 ${fmtN(c.greige)} · NT$${fmtN(c.costKg)}/kg · NT$${fmtN(c.costY)}/Y</span>`;
+  // 各段成本：只要該段需要的資料齊了就顯示
+  const need=[['紗價','紗線比例'],['織損','織工'],['染損','染工'],['幅寬','圓碼','碼重'],['匯率']],ok=n=>!need.slice(0,n).some(g=>g.some(k=>miss.includes(k)));
+  csEl('cs-costs').innerHTML=[['紗線成本（kg）',c.yarnCost,1],['胚布成本（kg）',c.greige,2],['成品成本（kg）',c.costKg,3],['成品成本（碼）',c.costY,4]].map(([l,v,n])=>`<div class="cs-cost"><div class="l">${l}</div><div class="n${ok(n)?'':' no'}">${ok(n)?'NT$'+fmtN(v):'—'}</div><div class="u">${n===4&&ok(5)?'US$'+fmtN(c.costUsdY):''}</div></div>`).join('');
+  csEl('cs-sum').innerHTML=miss.length?`<span class="miss">缺 ${miss.join('、')}</span><br><span class="sub">可先存檔，補齊後顯示完整成本</span>`:`成本 <strong>US$${fmtN(v)}/${u}</strong>　利潤 <strong${c.margin<0?' style="color:#B3261E"':''}>${c.margin==null?'未填報價':fmtPct(c.margin)}</strong>`;
 }
 /* ── 匯率：關務署旬匯率買進價 − 固定扣減數，帶入後可手改（data/fx-customs.json）── */
 const FX_PAGE='https://portal.sw.nat.gov.tw/APGQ/GC331';
