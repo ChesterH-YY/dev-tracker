@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.2">
+<meta name="app-version" content="2026-12-27.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -830,13 +830,13 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         <div id="y-spec-builder">
           <div class="yspec-grid">
             <div><span class="yspec-lab">材質</span><input id="ys-mat" list="ys-mat-list" placeholder="T" oninput="composeYarnSpec()"></div>
-            <div><span class="yspec-lab">丹尼數</span><input id="ys-den" type="text" inputmode="decimal" placeholder="75" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">丹尼／支數</span><input id="ys-den" type="text" placeholder="75 或 40S" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">孔數</span><input id="ys-fil" type="text" inputmode="numeric" placeholder="48" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">光澤</span><input id="ys-lus" list="ys-lus-list" placeholder="SD" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">加工</span><input id="ys-proc" list="ys-proc-list" placeholder="DTY" oninput="composeYarnSpec()"></div>
             <div class="yspec-rec"><label><input type="checkbox" id="ys-rec" onchange="composeYarnSpec()"> 回收 REC</label></div>
           </div>
-          <datalist id="ys-mat-list"><option value="T"><option value="CDP"><option value="N6"><option value="N66"><option value="Spandex"><option value="Lycra"><option value="Roica"><option value="Cotton"><option value="Modal"><option value="Tencel"></datalist>
+          <datalist id="ys-mat-list"><option value="T"><option value="CDP"><option value="N6"><option value="N66"><option value="Spandex"><option value="Cotton"><option value="Modal"><option value="Tencel"></datalist>
           <datalist id="ys-lus-list"><option value="SD"><option value="FD"><option value="BR"><option value="TBR"></datalist>
           <datalist id="ys-proc-list"><option value="DTY"><option value="FDY"><option value="HOY"><option value="ATY"><option value="ACY"><option value="ATCY"><option value="SCY"><option value="POY"></datalist>
         </div>
@@ -845,7 +845,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
           <button type="button" class="link-btn" id="y-spec-mode-btn" onclick="toggleYarnSpecMode()">改為手動輸入</button>
         </div>
         <div class="field-hint" id="y-spec-hint">由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收</div>
-        <div class="field-err" id="y-err-spec" style="display:none">請填寫紗線規格（至少材質＋丹尼數）</div>
+        <div class="field-err" id="y-err-spec" style="display:none">請填寫紗線規格（至少材質＋丹尼／支數）</div>
       </div>
 
       <div class="field"><label>功能</label><div class="mchips" id="y-func-chips"></div>
@@ -1252,6 +1252,7 @@ function parseYarn(text){
 function normalizeYarn(d){
   if(!Array.isArray(d.yarnRows)){const p=parseYarn(d.yarn);d.yarnRows=p.rows;d.yarnNote=p.note;}
   else if(d.yarnNote==null)d.yarnNote='';
+  d.yarnRows=d.yarnRows.map(r=>({...r,spec:spandexText(r.spec)}));
   return d;
 }
 // 一次性轉換（管理員在線上頁面執行）：只寫 yarnRows / yarnNote / yarn，原文保留在 yarnOriginal，不動 updatedAt
@@ -1318,7 +1319,7 @@ function readYarnEditor(){
   for(let i=0;i<YARN_ROW_MAX;i++){
     const pct=document.getElementById('f-yarn-pct-'+i).value.replace(/%/g,'').trim();
     const brand=document.getElementById('f-yarn-brand-'+i).value.trim();
-    const spec=document.getElementById('f-yarn-spec-'+i).value.trim();
+    const spec=spandexText(document.getElementById('f-yarn-spec-'+i).value.trim());
     if(pct||brand||spec){const r={pct,brand,spec};if(yarnRowIds[i])r.yarnId=yarnRowIds[i];rows.push(r);}
   }
   return {rows,note:document.getElementById('f-yarn-note').value.trim()};
@@ -2532,7 +2533,7 @@ let yarnList=[],yarnRef=null,unsubscribeYarns=null,editingYarnId=null,openYarnCa
 const activeYarnStatuses=new Set(YARN_DEFAULT_STATUSES),activeYarnFuncs=new Set(),activeYarnFlags=new Set(),yarnGroupExpanded=new Set(),expandedYarnLogIds=new Set();
 try{const g=localStorage.getItem('dt_yarnGroupBy');if(['none','supplier','status'].includes(g))yarnGroupBy=g;}catch(e){}
 
-function normalizeYarnItem(y){return {...y,functions:Array.isArray(y.functions)?y.functions:[],logs:y.logs||[],status:YARN_STATUSES.includes(y.status)?y.status:(YARN_OLD_STATUS_MAP[y.status]||'評估中')};}
+function normalizeYarnItem(y){return {...y,spec:spandexText(y.spec),functions:Array.isArray(y.functions)?y.functions:[],logs:y.logs||[],status:YARN_STATUSES.includes(y.status)?y.status:(YARN_OLD_STATUS_MAP[y.status]||'評估中')};}
 function canEditYarn(y){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||y.createdBy===currentUserEmail);}
 function yarnFuncOptions(){const s=new Set(YARN_DEFAULT_FUNCS);yarnList.forEach(y=>y.functions.forEach(f=>f&&s.add(f)));return [...s];}
 function yarnPriceText(y){if(y.price===''||y.price==null)return '';return `TWD ${y.price}/kg`;}
@@ -2564,22 +2565,61 @@ function yarnPriceHistory(y){
   return h.map((e,i)=>({...e,validUntil:addMonths(e.date,YARN_PRICE_VALID_MONTHS),_i:i})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.at||'').localeCompare(String(a.at||''))||b._i-a._i);
 }
 /* ── 紗線規格：材質 丹尼數/孔數 光澤 加工 REC ── */
-const YARN_ELASTANE=['spandex','lycra','roica','op'];
+// 彈性紗一律寫 Spandex：EL、OP、SP、Elastane 等寫法自動轉換；Lycra／Roica 為商品名，規格同樣寫 Spandex
+const YARN_ELASTANE=['spandex','elastane','el','op','sp','lycra','roica'];
+const SPX_WORDS='Spandex|Elastane|EL|OP|SP|彈性纖維|彈性紗|氨綸',SPX_BRANDS='Lycra|Roica';
+function spandexText(s,withBrands){
+  const w=withBrands?SPX_WORDS+'|'+SPX_BRANDS:SPX_WORDS;s=String(s==null?'':s);
+  const a=new RegExp('(^|[^A-Za-z0-9_/.])(\\d+(?:\\.\\d+)?)\\s*D?\\s*(?:'+w+')(?![A-Za-z0-9])','gi');
+  if(a.test(s)){a.lastIndex=0;return s.replace(a,'$1$2D Spandex');}
+  return s.replace(new RegExp('(^|[^A-Za-z0-9_])(?:'+w+')\\s*(\\d+(?:\\.\\d+)?)\\s*D?(?![A-Za-z0-9_/.])','gi'),'$1$2D Spandex');
+}
+function elastaneBrand(s){const m=String(s||'').match(/(?:^|[^A-Za-z])(Lycra|Roica)(?![A-Za-z])/i);return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():'';}
 function composeSpecFromParts(p){
-  const mat=String(p.mat||'').trim(),den=String(p.den||'').trim().replace(/d$/i,''),fil=String(p.fil||'').trim().replace(/f$/i,'');
+  const mat=String(p.mat||'').trim().replace(/\s+/g,' '),den=String(p.den||'').trim().replace(/\s*d$/i,'').replace(/\s*s$/i,'S'),fil=String(p.fil||'').trim().replace(/f$/i,'');
   if(!mat||!den)return '';
-  if(YARN_ELASTANE.includes(mat.toLowerCase()))return `${den}D ${mat}`;
-  return [mat.length<=4?mat.toUpperCase():mat,den+(fil?'/'+fil:''),String(p.lus||'').trim().toUpperCase(),String(p.proc||'').trim().toUpperCase(),p.rec?'REC':''].filter(Boolean).join(' ');
+  if(YARN_ELASTANE.includes(mat.toLowerCase()))return `${den}D Spandex`;
+  return [mat.length<=4||mat.includes('/')?mat.toUpperCase():mat,den+(fil?'/'+fil:''),String(p.lus||'').trim().toUpperCase(),String(p.proc||'').trim().toUpperCase(),p.rec?'REC':''].filter(Boolean).join(' ');
 }
 function parseSpecToParts(spec){
-  const s=String(spec||'').trim().replace(/\s+/g,' ');if(!s)return null;
-  let m=s.match(/^(\d+(?:\.\d+)?)\s*D\s+(Spandex|Lycra|Roica|OP)$/i);
-  if(m)return {mat:m[2][0].toUpperCase()+m[2].slice(1),den:m[1],fil:'',lus:'',proc:'',rec:false};
+  let s=spandexText(String(spec||'').trim().replace(/\s+/g,' '),true);if(!s)return null;
+  let m=s.match(/^(\d+(?:\.\d+)?)D Spandex$/i);
+  if(m)return {mat:'Spandex',den:m[1],fil:'',lus:'',proc:'',rec:false};
+  // 短纖紗支：C 40S、CVC 60/40 32S、Modal 40S/2
+  m=s.match(/^([A-Za-z]+(?:\/[A-Za-z]+)*(?:\s+\d+(?:\/\d+)+)?)\s*(\d+(?:\.\d+)?)\s*S(?![A-Za-z])(?:\s*\/\s*(\d+))?(?:\s+(?!REC$)([A-Za-z]{2,8}))?(?:\s+(REC))?$/i);
+  if(m)return {mat:m[1],den:m[2]+'S',fil:m[3]||'',lus:'',proc:(m[4]||'').toUpperCase(),rec:!!m[5]};
+  // 少打空格：T75/48 → T 75/48、N6640/51 → N66 40/51
+  s=s.replace(/^N(66|6)(\d{2,3}\s*D?\s*\/)/i,'N$1 $2').replace(/^([A-Za-z]+)(\d+(?:\.\d+)?\s*D?\s*\/\s*\d)/,'$1 $2');
   m=s.match(/^([A-Za-z][A-Za-z0-9]*)\s+(\d+(?:\.\d+)?)\s*D?(?:\s*\/\s*(\d+)\s*F?)?(?:\s+(SD|FD|BR|TBR))?(?:\s+([A-Za-z]{2,5}))?(?:\s+(REC))?$/i);
   if(!m)return null;
   const p5=m[5]||'';const p5IsRec=/^rec$/i.test(p5);
   if(p5IsRec&&m[6])return null;
   return {mat:m[1],den:m[2],fil:m[3]||'',lus:(m[4]||'').toUpperCase(),proc:p5IsRec?'':p5.toUpperCase(),rec:!!m[6]||p5IsRec};
+}
+// 統一寫法（存檔用）與比對用的鍵值
+function canonSpec(spec){const s=String(spec||'').replace(/\s+/g,' ').trim();const p=parseSpecToParts(s);return p?composeSpecFromParts(p):spandexText(s,true);}
+function specKey(spec){return canonSpec(spec).replace(/\s+/g,'').toLowerCase();}
+function findSpecInText(t){
+  const w=SPX_WORDS+'|'+SPX_BRANDS;
+  const res=[new RegExp('(?:^|[^A-Za-z0-9_/.])(\\d+(?:\\.\\d+)?\\s*D?\\s*(?:'+w+')(?![A-Za-z0-9]))','i'),new RegExp('(?:^|[^A-Za-z0-9_])((?:'+w+')\\s*\\d+(?:\\.\\d+)?\\s*D?(?![A-Za-z0-9_/.]))','i'),
+    /(?:^|[^A-Za-z0-9])([A-Za-z]+(?:\/[A-Za-z]+)*(?:\s+\d+(?:\/\d+)+)?\s*\d+(?:\.\d+)?\s*S(?![A-Za-z])(?:\s*\/\s*\d+)?(?:\s+REC\b)?)/i,
+    /(?:^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9]*\s*\d+(?:\.\d+)?\s*D?\s*\/\s*\d+(?:\s*F(?![A-Za-z]))?(?:\s+(?:SD|FD|BR|TBR)\b)?(?:\s+(?:DTY|FDY|HOY|ATY|ACY|ATCY|SCY|POY)\b)?(?:\s+REC\b)?)/i];
+  for(const r of res){const m=t.match(r);if(m)return m[1].trim();}
+  return '';
+}
+// 一段文字 → 紗廠、報價、規格、其餘文字
+function parseYarnFree(raw){
+  let t=' '+String(raw||'').replace(/[｜|]/g,' ').replace(/\s+/g,' ')+' ';const out={supplier:'',price:'',spec:'',parts:null,name:'',rest:''};
+  const pm=t.match(/(?:NT\$|NTD|TWD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:元|塊|NTD|TWD|\/\s*kg|\/公斤)/i);
+  if(pm){out.price=pm[1]||pm[2];t=t.replace(pm[0],' ');}
+  const sm=findSpecInText(t);let eb='';
+  if(sm){out.parts=parseSpecToParts(sm);out.spec=canonSpec(sm);eb=elastaneBrand(sm);t=t.replace(sm,' ');}
+  const sups=[...new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier).filter(Boolean)])].sort((a,b)=>b.length-a.length);
+  const low=t.toLowerCase(),sup=sups.find(x=>low.includes(x.toLowerCase()));
+  if(sup){out.supplier=sup;const i=low.indexOf(sup.toLowerCase());t=t.slice(0,i)+' '+t.slice(i+sup.length);}
+  else if(eb&&sups.includes(eb))out.supplier=eb;
+  if(eb&&normTxt(out.supplier)!==normTxt(eb))out.name=eb;
+  out.rest=t;return out;
 }
 const normTxt=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 function linkedDevItems(yid){
@@ -2587,12 +2627,12 @@ function linkedDevItems(yid){
 }
 // 可能相關：紗支列沒連結、廠牌相同、紗規相同或互相包含
 function suggestedDevItems(y){
-  const sup=normTxt(y.supplier),spec=normTxt(y.spec);if(!sup||!spec)return [];
+  const sup=normTxt(y.supplier),spec=specKey(y.spec);if(!sup||!spec)return [];
   const out=[];
   customers.forEach(c=>(c.yarnRows||[]).forEach((r,i)=>{
     if(r.yarnId)return;
     if(normTxt(r.brand)!==sup)return;
-    const rs=normTxt(r.spec);if(!rs)return;
+    const rs=specKey(r.spec);if(!rs)return;
     if(rs===spec||(spec.length>=6&&rs.includes(spec))||(rs.length>=6&&spec.includes(rs)))out.push({c,i,r});
   }));
   return out;
@@ -2835,7 +2875,7 @@ function setYarnSpecMode(manual){
   document.getElementById('y-spec-builder').style.display=manual?'none':'';
   document.getElementById('y-spec').readOnly=!manual;
   document.getElementById('y-spec-mode-btn').textContent=manual?'改用欄位組合':'改為手動輸入';
-  document.getElementById('y-spec-hint').textContent=manual?'特殊紗可自由輸入，建議仍依「材質 丹尼數/孔數 光澤 加工 回收」順序':'由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收';
+  document.getElementById('y-spec-hint').textContent=manual?'特殊紗可自由輸入，建議仍依「材質 丹尼數/孔數 光澤 加工 回收」順序':'由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收；彈性紗一律寫 Spandex';
 }
 function toggleYarnSpecMode(){
   if(yarnSpecManual){
@@ -2860,23 +2900,16 @@ function updateYarnValidityHint(){
 }
 function applyYarnPaste(){
   const raw=document.getElementById('y-paste').value.trim();if(!raw)return;
-  let t=' '+raw.replace(/\s+/g,' ')+' ';const got=[];
-  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const sups=[...new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier).filter(Boolean)])].sort((a,b)=>b.length-a.length);
-  const sup=sups.find(x=>t.toLowerCase().includes(x.toLowerCase()));
-  if(sup){document.getElementById('y-supplier').value=sup;clearYarnErr('supplier');t=t.replace(new RegExp(esc(sup),'i'),' ');got.push('紗廠');}
-  const pm=t.match(/(?:NT\$|NTD|TWD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:元|塊|NTD|TWD|\/\s*kg|\/公斤)/i);
-  if(pm){document.getElementById('y-price').value=pm[1]||pm[2];t=t.replace(pm[0],' ');got.push('報價');}
-  const sm=t.match(/(\d+(?:\.\d+)?)\s*D\s+(Spandex|Lycra|Roica|OP)\b/i)||t.match(/\b([A-Za-z][A-Za-z0-9]*)\s*(\d+(?:\.\d+)?)\s*D?\s*\/\s*(\d+)\s*F?(?:\s+(SD|FD|BR|TBR))?(?:\s+(DTY|FDY|HOY|ATY|ACY|ATCY|SCY|POY))?(?:\s+(REC))?/i);
-  if(sm){
-    const norm=sm[0].trim().replace(/^([A-Za-z]+)(\d+(?:\.\d+)?\s*D?\s*\/)/i,'$1 $2').replace(/(\d)\s*D\s*\//i,'$1/').replace(/(\/\d+)\s*F\b/i,'$1');
-    const p=parseSpecToParts(norm);
-    if(p){setYarnSpecMode(false);fillSpecParts(p);composeYarnSpec();}else{setYarnSpecMode(true);document.getElementById('y-spec').value=sm[0].trim();}
-    t=t.replace(sm[0],' ');got.push('規格');
+  const r=parseYarnFree(raw),got=[];let t=r.rest;
+  if(r.supplier){document.getElementById('y-supplier').value=r.supplier;clearYarnErr('supplier');got.push('紗廠');}
+  if(r.price){document.getElementById('y-price').value=r.price;got.push('報價');}
+  if(r.spec){
+    if(r.parts){setYarnSpecMode(false);fillSpecParts(r.parts);composeYarnSpec();}else{setYarnSpecMode(true);document.getElementById('y-spec').value=r.spec;}
+    got.push('規格');
   }
   yarnFuncOptions().slice().sort((a,b)=>b.length-a.length).forEach(f=>{if(t.includes(f)){if(!yarnModalFuncs.includes(f))yarnModalFuncs.push(f);t=t.replace(f,' ');if(!got.includes('功能'))got.push('功能');}});
   renderYarnFuncChips();
-  const rest=t.replace(/[,，、;；]/g,' ').replace(/\s+/g,' ').trim();
+  const rest=(r.name+' '+t).replace(/[,，、;；]/g,' ').replace(/\s+/g,' ').trim();
   if(rest&&!document.getElementById('y-name').value){document.getElementById('y-name').value=rest;setYarnMore(true);got.push('紗名');}
   updateYarnValidityHint();
   showToast(got.length?'✓ 已填入：'+got.join('、')+'，請確認':'沒有辨識到可填入的內容');
@@ -2916,7 +2949,7 @@ function saveYarn(){
   if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');closeYarnModal();return;}
   let supplier=document.getElementById('y-supplier').value.replace(/\s+/g,' ').trim();
   if(!yarnSpecManual){const c=composeSpecFromParts(readSpecParts());if(c)document.getElementById('y-spec').value=c;}
-  const spec=document.getElementById('y-spec').value.replace(/\s+/g,' ').trim();
+  const spec=canonSpec(document.getElementById('y-spec').value);
   let bad=false;
   if(!supplier){document.getElementById('y-err-supplier').style.display='block';bad=true;}
   if(!spec){document.getElementById('y-err-spec').style.display='block';bad=true;}
@@ -2926,6 +2959,8 @@ function saveYarn(){
   if(editingYarnId&&(!existing||!canEditYarn(existing))){showToast('✗ 只有建立者可以編輯這筆資料');closeYarnModal();return;}
   const data={};YARN_MODAL_FIELDS.forEach(([f,k])=>{data[k]=document.getElementById(f).value.trim();});
   data.supplier=supplier;data.spec=spec;
+  const eb=elastaneBrand(' '+(yarnSpecManual?document.getElementById('y-spec').value:document.getElementById('ys-mat').value));
+  if(eb&&normTxt(eb)!==normTxt(supplier)&&!data.name.toLowerCase().includes(eb.toLowerCase()))data.name=[eb,data.name].filter(Boolean).join(' ');
   data.functions=[...yarnModalFuncs];data.status=document.getElementById('y-status').value;data.updatedAt=TODAY;
   delete data.price;delete data.priceDate;
   const priceRaw=document.getElementById('y-price').value.trim();
@@ -3086,13 +3121,13 @@ setupBackdropClose('yarn-modal-bg',closeYarnModal);
 /* ────────────────────────────────────────────────────────────
    登入驗證：只有登入且信箱在白名單內的人，才能讀取/編輯 Firestore 資料
    ──────────────────────────────────────────────────────────── */
-const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com'];
+const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
 const ADMIN_EMAILS=['ches.0301@gmail.com'];
-const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com'];
+const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
 // 只在印花開發有編輯權限的帳號（其他分頁唯讀）
 const PRINT_ONLY_EDITORS=['celinetsaiyuyuang@gmail.com'];
 function canWritePrint(){return !!currentUserEmail&&(!isReadOnly(currentUserEmail)||PRINT_ONLY_EDITORS.includes(currentUserEmail));}
-const USER_NAMES={'ches.0301@gmail.com':'Chester GM','chesterh.yy@gmail.com':'Chester','peter93133@gmail.com':'Peter','joanna0112032@gmail.com':'Joanna','clairelove1818@gmail.com':'Claire','brendaramirezly@gmail.com':'Brenda','anre0630@gmail.com':'Andy','ailsalin0615@gmail.com':'Elsa','vivianyuyuang@gmail.com':'Vivian','celinetsaiyuyuang@gmail.com':'Celine'};
+const USER_NAMES={'ches.0301@gmail.com':'Chester GM','chesterh.yy@gmail.com':'Chester','peter93133@gmail.com':'Peter','joanna0112032@gmail.com':'Joanna','clairelove1818@gmail.com':'Claire','brendaramirezly@gmail.com':'Brenda','anre0630@gmail.com':'Andy','ailsalin0615@gmail.com':'Elsa','vivianyuyuang@gmail.com':'Vivian','celinetsaiyuyuang@gmail.com':'Celine','emilchen0920@gmail.com':'Emil','clairelin2260@gmail.com':'Claire Lin'};
 function isReadOnly(email){return READONLY_EMAILS.includes(email);}
 let currentUserEmail=null;
 function canEdit(c){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||c.createdBy===currentUserEmail);}
