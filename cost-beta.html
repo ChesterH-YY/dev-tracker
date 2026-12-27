@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.cost-beta8">
+<meta name="app-version" content="2026-12-27.cost-beta9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker（成本表 Beta）</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -447,7 +447,10 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .price-badge.chg{background:#E6F1FB;color:#0C447C;}
 .ctable .c-only{display:none;}
 .cost-count{font-size:12.5px;color:var(--color-text-secondary);margin:0 0 8px;}
-.ctable th.num{text-align:right;}
+.ctable>thead th,.ctable>tbody>tr.yrow>td,.ctable>thead th.num,.ctable>tbody>tr.yrow>td.num{text-align:center;vertical-align:middle;}
+.ctable>tbody>tr.yrow>td:first-child{position:relative;padding-left:26px;padding-right:26px;}
+.ctable>tbody>tr.yrow>td:first-child .spec-cell .ti{position:absolute;left:10px;top:50%;transform:translateY(-50%);}
+.ctable .price-badge{margin:1px 2px;}
 .ytable td.cneg{color:#B3261E;}
 .ytable .cwrap{white-space:normal;min-width:120px;}
 .cost-table{border-collapse:collapse;font-size:13px;width:100%;margin:2px 0 12px;}
@@ -478,7 +481,9 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   .ctable .c-hide{display:none;}
   .ctable .c-only{display:block;}
   .view-tabs{overflow-x:auto;}.view-tab{white-space:nowrap;flex:0 0 auto;padding-left:10px;padding-right:10px;}
-  .ctable td,.ctable th{padding-left:7px;padding-right:7px;}
+  .ctable td,.ctable th{padding-left:5px;padding-right:5px;}
+  .ctable>tbody>tr.yrow>td:first-child{padding-left:20px;padding-right:6px;}.ctable>tbody>tr.yrow>td:first-child .spec-cell .ti{left:5px;}
+  .ctable .cwrap{min-width:0;}
 }
 /* 權限 */
 .page.acc-wide{max-width:980px;}
@@ -3248,7 +3253,7 @@ function canEditCost(s){return canWriteCost()&&(ADMIN_EMAILS.includes(currentUse
 const cNum=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
 const cHas=v=>v!==''&&v!=null&&isFinite(parseFloat(v));
 const fmtN=(n,d=2)=>(n!=null&&isFinite(n))?Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
-const fmtPct=n=>(n==null||!isFinite(n))?'—':(n*100).toFixed(2)+'%';
+const fmtPct=n=>(n==null||!isFinite(n))?'—':(n*100).toFixed(1)+'%';
 const trimNum=n=>cHas(n)?String(+(+n).toFixed(4)):'';
 function dayDiff(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000);}
 // 報價狀態（ref：以哪一天判斷）：none／nodate／exp／soon／ok
