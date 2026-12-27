@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.cost-beta4">
+<meta name="app-version" content="2026-12-27.cost-beta5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker（成本表 Beta）</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -1058,7 +1058,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       </div>
       <div class="mf-sec">報價</div>
       <div class="mf-grid c2 cs-half">
-        <div class="field"><label for="cs-fx">匯率（NT／US$）</label><input id="cs-fx" type="number" min="0" step="any" inputmode="decimal" placeholder="例：31" oninput="recalcCostModal()"><div class="field-hint" id="cs-fx-hint"></div></div>
+        <div class="field"><label for="cs-fx">匯率（NT／US$）</label><input id="cs-fx" type="number" min="0" step="any" inputmode="decimal" placeholder="例：31" oninput="paintFxHint();recalcCostModal()"><div class="field-hint" id="cs-fx-hint"></div></div>
         <div class="field"><label for="cs-quote">報價</label><div class="cs-quote-row"><input id="cs-quote" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8.5" oninput="recalcCostModal()"><select id="cs-basis" aria-label="報價單位" onchange="recalcCostModal()"><option value="yard">US$/Y</option><option value="meter">US$/M</option></select></div></div>
       </div>
       <datalist id="cost-brand-datalist"></datalist><datalist id="cost-supplier-datalist"></datalist>
@@ -3364,7 +3364,7 @@ function costBodyHTML(g){
   const hist=g.items.length>1?`<div class="section-label" style="margin-top:0">歷次報價</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th>報價日期</th><th class="num">成本 US/Y</th><th class="num">報價 US/Y</th><th class="num">利潤</th><th class="num">匯率</th><th>助理</th><th>狀態</th></tr></thead><tbody>${g.items.map((v,i)=>{const x=costFigures(v);return `<tr class="pick${v.id===s.id?' cur':''}" onclick="showCostQuote('${v.id}')"><td class="nw">${escHtml(v.quoteDate||'—')}</td><td class="num">${x.cost}</td><td class="num">${x.quote}</td><td class="num">${x.margin}</td><td class="num">${trimNum(v.fxRate)||'—'}</td><td>${escHtml(displayName(v.assistant))}</td><td>${costStatusHTML(v,i===0)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const dev=s.devItemId?customers.find(x=>x.id===s.devItemId):null;
   const item=(k,v)=>v!=null&&String(v).trim()?`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`:'';
-  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate))+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
+  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
   const yarns=s.yarnRows.map(r=>`<tr><td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td><td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td></tr>`).join('');
   const st=(name,l,f,cum)=>`<tr><td>${name}</td><td class="num">${cHas(l)?trimNum(l)+'%':'—'}</td><td class="num">${cHas(f)?fmtN(cNum(f)):'—'}</td><td class="num">${F(cum)}</td></tr>`;
   const stages=`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige)+st('染整',s.dyeLoss,s.dyeFee,c.afterDye)+(cHas(s.p3Loss)||cHas(s.p3Fee)?st('工段3',s.p3Loss,s.p3Fee,c.afterP3):'')+(cHas(s.p4Loss)||cHas(s.p4Fee)?st('工段4',s.p4Loss,s.p4Fee,c.costKg):'');
@@ -3554,6 +3554,34 @@ function recalcCostModal(){
   const miss=costMissing(d),c=calcCost(d),u=d.basis==='meter'?'M':'Y',v=d.basis==='meter'?c.costUsdM:c.costUsdY;
   csEl('cs-sum').innerHTML=miss.length?`<span class="miss">缺 ${miss.join('、')}</span><br><span class="sub">可先存檔，補齊後顯示成本</span>`:`成本 <strong>US$${fmtN(v)}/${u}</strong>　利潤 <strong${c.margin<0?' style="color:#B3261E"':''}>${c.margin==null?'未填報價':fmtPct(c.margin)}</strong><br><span class="sub">胚價 ${fmtN(c.greige)} · NT$${fmtN(c.costKg)}/kg · NT$${fmtN(c.costY)}/Y</span>`;
 }
+/* ── 匯率：關務署旬匯率買進價 − 固定扣減數，帶入後可手改（data/fx-customs.json）── */
+const FX_PAGE='https://portal.sw.nat.gov.tw/APGQ/GC331';
+let fxTable=null,fxAuto=null,fxStart='',fxNote='';
+function loadFx(){if(fxTable)return;fetch('data/fx-customs.json?d='+TODAY).then(r=>r.ok?r.json():Promise.reject()).then(j=>{fxTable=j;}).catch(()=>{});}
+function fxFor(date){
+  const p=fxTable&&(fxTable.periods||[]).find(x=>x.start<=date&&date<=x.end);if(!p||!(cNum(p.buy)>0))return null;
+  const deduct=cNum(fxTable.deduct);return {type:'customs',start:p.start,end:p.end,buy:p.buy,deduct,rate:+(p.buy-deduct).toFixed(4)};
+}
+const fxText=f=>`${f.start.slice(5).replace('-','/')}–${f.end.slice(5).replace('-','/')} 旬匯率買進 ${f.buy}${f.deduct?` − ${f.deduct}`:''}`;
+function paintFxHint(){
+  const v=csVal('cs-fx'),el=csEl('cs-fx-hint');
+  if(fxAuto&&cHas(v)&&cNum(v)===fxAuto.rate)el.innerHTML=`${fxText(fxAuto)} = ${fxAuto.rate}，可手動修改`;
+  else if(fxAuto)el.innerHTML=`手動輸入。${fxText(fxAuto)} = ${fxAuto.rate} <a class="cost-link" onclick="csEl('cs-fx').value=fxAuto.rate;paintFxHint();recalcCostModal()">改用</a>`;
+  else el.innerHTML=v===fxStart?fxNote:'手動輸入';
+}
+function initFx(mode,src){
+  fxAuto=mode==='edit'?null:fxFor(TODAY);
+  if(mode==='edit')fxNote=src.fxSource&&src.fxSource.type==='customs'?fxText(src.fxSource):'';
+  else if(fxAuto)csEl('cs-fx').value=fxAuto.rate;
+  else{const fx=lastCostFx();if(fx!=='')csEl('cs-fx').value=fx;fxNote=`還沒有今天這一旬的官方匯率，${fx!==''?'先沿用上一張成本表的，':''}請<a class="cost-link" href="${FX_PAGE}" target="_blank" rel="noopener">查官網</a>確認`;}
+  fxStart=csVal('cs-fx');paintFxHint();
+}
+function fxSourceOf(existing,rate){
+  if(!cHas(rate))return null;
+  if(existing&&cNum(existing.fxRate)===cNum(rate))return existing.fxSource||null;
+  if(fxAuto&&fxAuto.rate===cNum(rate)){const {rate:_,...f}=fxAuto;return f;}
+  return {type:'manual'};
+}
 function lastCostFx(){const s=costList.filter(x=>cHas(x.fxRate)).sort(byCostNewest)[0];return s?s.fxRate:'';}
 // mode：edit 編輯／requote 同布號重新報價／copy 複製到其他布號／new
 function openCostModal(id=null,fromId=null,mode){
@@ -3572,8 +3600,7 @@ function openCostModal(id=null,fromId=null,mode){
   costOldWeight=src&&cHas(src.weight)?src.weight:'';
   csEl('cs-auto-text').textContent=`報價日期 ${costAuto.date} · 負責 ${displayName(costAuto.assistant)}`;
   csEl('cs-dev').value=src&&mode!=='copy'&&customers.some(c=>c.id===src.devItemId)?src.devItemId:'';
-  csEl('cs-fx-hint').textContent='';
-  if(mode!=='edit'){const fx=lastCostFx();if(fx!==''){csEl('cs-fx').value=fx;csEl('cs-fx-hint').textContent='沿用上一張成本表的匯率，請確認';}}
+  initFx(mode,src);
   if(mode==='copy'){csEl('cs-article').value='';csEl('cs-brand').value='';csEl('cs-quote').value='';}
   costRows=src&&src.yarnRows.length?src.yarnRows.map(r=>costRowFrom(r,mode!=='edit')):[newCostRow(),newCostRow()];
   ['brand','article'].forEach(clearCostErr);
@@ -3627,6 +3654,7 @@ function saveCost(){
     done.set(key,{id:r.yarnId,price:r.price});
   }
   d.yarnRows=d.yarnRows.map(({_src,name,...r})=>r);
+  d.fxSource=fxSourceOf(existing,d.fxRate);
   const miss=costMissing(d);d.missing=miss;d.calc=miss.length?null:roundCalc(calcCost(d));d.updatedAt=TODAY;d.updatedBy=currentUserEmail;
   const ref=existing?costRef.doc(existing.id):costRef.doc();
   if(existing)batch.update(ref,d);else batch.set(ref,{...d,createdBy:currentUserEmail,createdAt:TODAY,createdMs:Date.now()});
@@ -3651,6 +3679,7 @@ function yarnCostSectionHTML(y){
 /* ── 資料同步 ── */
 function attachCostListener(){
   if(costRef||!canViewCost(currentUserEmail))return;
+  loadFx();
   costRef=firebase.firestore().collection('cost_sheets');
   unsubscribeCost=costRef.onSnapshot(snapshot=>{
     costLoadError='';costLoaded=true;

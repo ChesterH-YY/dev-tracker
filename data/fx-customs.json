@@ -1,4 +1,9 @@
 {
- "status": "error: URLError: TimeoutError('timed out')",
- "updatedAt": "2026-12-27 19:24"
+ "source": "財政部關務署 每旬報關適用外幣匯率 (GC331)",
+ "currency": "USD",
+ "deduct": 1,
+ "periods": [
+  {"start": "2026-12-21", "end": "2026-12-31", "buy": 33.065, "sell": 33.165},
+  {"start": "2027-01-01", "end": "2027-01-10", "buy": 32.995, "sell": 33.095}
+ ]
 }
