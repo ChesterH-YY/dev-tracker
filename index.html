@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-20.1">
+<meta name="app-version" content="2026-12-27.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -146,6 +146,48 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .linked-item a:hover{text-decoration:underline;}
 .yarn-spec-link{color:#3C3489;cursor:pointer;}
 .yarn-spec-link:hover{text-decoration:underline;}
+/* 紗線庫 v2：規格組合、有效期、表格檢視 */
+.ypaste-row{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:4px 0 6px;background:#EEEDFE;border-radius:8px;}
+.ypaste-row .ti{color:#3C3489;font-size:17px;}
+.ypaste-row input{flex:1;min-width:0;padding:6px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);}
+.ybasic-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);}
+.yspec-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px 8px;align-items:end;}
+.yspec-grid input[type=text],.yspec-grid input:not([type]){width:100%;box-sizing:border-box;padding:7px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);}
+.yspec-lab{display:block;font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px;}
+.yspec-rec label{display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap;padding-bottom:7px;cursor:pointer;}
+.yspec-preview-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.yspec-preview-row input{flex:1;font-weight:600;letter-spacing:.3px;}
+.yspec-preview-row input[readonly]{background:#F7F7FC;color:#3C3489;}
+.link-btn{background:none;border:none;color:#3C3489;font-size:12px;cursor:pointer;white-space:nowrap;padding:4px;}
+.link-btn:hover{text-decoration:underline;}
+.ymore-toggle{display:flex;align-items:center;gap:6px;width:100%;margin:6px 0 10px;padding:9px 12px;border:1px dashed var(--color-border-secondary);border-radius:8px;background:transparent;color:var(--color-text-secondary);font-size:12.5px;cursor:pointer;font-family:inherit;}
+.ymore-toggle:hover{border-color:#3C3489;color:#3C3489;}
+.vbadge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap;}
+.vbadge.ok{background:#E3F1E6;color:#1F6D3A;}
+.vbadge.soon{background:#FDEBD3;color:#8A4B08;}
+.vbadge.exp{background:#EEEEEC;color:#5F5E5A;}
+.price-exp{color:var(--color-text-tertiary);text-decoration:line-through;}
+.ytable-wrap{overflow-x:auto;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);}
+.ytable{width:100%;border-collapse:collapse;font-size:13px;}
+.ytable th{position:sticky;top:0;background:#F7F7FC;text-align:left;font-weight:600;font-size:12px;color:var(--color-text-secondary);padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap;cursor:pointer;user-select:none;}
+.ytable th:hover{color:#3C3489;}
+.ytable th .sort-ic{font-size:11px;margin-left:2px;color:#3C3489;}
+.ytable td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top;}
+.ytable tr.yrow{cursor:pointer;}
+.ytable tr.yrow:hover td{background:#FAFAFE;}
+.ytable tr.yrow.open td{background:#F3F2FD;}
+.ytable td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ytable .ysub{font-size:11.5px;color:var(--color-text-tertiary);margin-top:2px;}
+.ytable tr.ydetail>td{background:var(--color-background-secondary);padding:14px 16px;}
+.ytable tr.ygroup>td{background:#EEEDFE;font-weight:600;color:#3C3489;cursor:pointer;}
+.ytable .spec-cell{font-weight:600;white-space:nowrap;}
+.phist{width:100%;max-width:640px;border-collapse:collapse;font-size:12.5px;margin:2px 0 10px;}
+.phist th{text-align:left;font-weight:500;color:var(--color-text-secondary);padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11.5px;}
+.phist td{padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.phist td.num{text-align:right;font-variant-numeric:tabular-nums;}
+.trend-up{color:#B3261E;font-size:11.5px;}
+.trend-down{color:#1F6D3A;font-size:11.5px;}
+@media (max-width:640px){.yspec-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.ybasic-grid{grid-template-columns:minmax(0,1fr);}}
 /* 紗支表格 */
 .yarn-table{width:100%;border-collapse:collapse;table-layout:fixed;}
 .yarn-table th{font-size:11.5px;font-weight:500;color:var(--color-text-secondary);text-align:left;padding:0 3px 3px;}
@@ -534,6 +576,11 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
     <span id="yarn-group-tools" style="display:none"><span class="group-tools" onclick="setAllYarnGroups(true)">全部展開</span><span class="group-tools" onclick="setAllYarnGroups(false)">全部收合</span></span>
   </div>
   <div class="filter-group">
+    <span class="filter-group-label">檢視方式</span>
+    <label class="filter-chip" id="yview-table" onclick="setYarnView('table')"><i class="ti ti-table" style="font-size:13px"></i>表格</label>
+    <label class="filter-chip" id="yview-card" onclick="setYarnView('card')"><i class="ti ti-layout-list" style="font-size:13px"></i>卡片</label>
+  </div>
+  <div class="filter-group">
     <span class="filter-group-label">搜尋</span>
     <input class="print-search" id="yarn-search" type="text" placeholder="紗名、規格、紗廠、功能…" oninput="renderYarns()">
   </div>
@@ -766,34 +813,62 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   <div class="modal modal-wide">
     <div class="modal-head"><h3 id="yarn-modal-title">新增紗線</h3></div>
     <div class="modal-body">
-      <div class="mf-sec">基本資訊</div>
-      <div class="mf-grid c3">
-        <div class="field"><label>紗廠 *</label><input id="y-supplier" type="text" list="yarn-supplier-datalist" placeholder="可從清單選或直接輸入"><datalist id="yarn-supplier-datalist"></datalist></div>
-        <div class="field"><label>紗線規格 *</label><input id="y-spec" type="text" placeholder="例：T 75/48 SD HOY REC"><div class="field-hint">依序填：材質／丹尼數／光澤／加工（假撚）／回收</div></div>
-        <div class="field"><label>紗名／型號</label><input id="y-name" type="text" placeholder="例：中空紗、T400、十字斷面"><div class="field-hint">其他重點：斷面、特殊紗種、品牌型號等</div></div>
+      <div class="ypaste-row">
+        <i class="ti ti-wand"></i>
+        <input id="y-paste" type="text" placeholder="快速填入：貼上一段文字，例如「東隆 T 75/48 SD HOY REC 250元 涼感」" onkeydown="if(event.key==='Enter'){event.preventDefault();applyYarnPaste();}">
+        <button type="button" class="btn-log" onclick="applyYarnPaste()">自動填入</button>
       </div>
+
+      <div class="mf-sec">基本資訊 <span class="mf-hint">＊為必填，其他可之後再補</span></div>
+      <div class="mf-grid ybasic-grid">
+        <div class="field"><label>紗廠 *</label><input id="y-supplier" type="text" list="yarn-supplier-datalist" placeholder="可從清單選或直接輸入" oninput="clearYarnErr('supplier')"><datalist id="yarn-supplier-datalist"></datalist><div class="field-err" id="y-err-supplier" style="display:none">請填寫紗廠</div></div>
+        <div class="field"><label>報價（TWD/kg）</label><input id="y-price" type="number" step="any" min="0" inputmode="decimal" placeholder="例：168" oninput="updateYarnValidityHint()"><div class="field-hint" id="y-valid-hint">有填報價時，系統自動記錄報價日期，有效期 3 個月</div></div>
+      </div>
+
+      <div class="field"><label>紗線規格 *</label>
+        <div id="y-spec-builder">
+          <div class="yspec-grid">
+            <div><span class="yspec-lab">材質</span><input id="ys-mat" list="ys-mat-list" placeholder="T" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">丹尼數</span><input id="ys-den" type="text" inputmode="decimal" placeholder="75" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">孔數</span><input id="ys-fil" type="text" inputmode="numeric" placeholder="48" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">光澤</span><input id="ys-lus" list="ys-lus-list" placeholder="SD" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">加工</span><input id="ys-proc" list="ys-proc-list" placeholder="DTY" oninput="composeYarnSpec()"></div>
+            <div class="yspec-rec"><label><input type="checkbox" id="ys-rec" onchange="composeYarnSpec()"> 回收 REC</label></div>
+          </div>
+          <datalist id="ys-mat-list"><option value="T"><option value="CDP"><option value="N6"><option value="N66"><option value="Spandex"><option value="Lycra"><option value="Roica"><option value="Cotton"><option value="Modal"><option value="Tencel"></datalist>
+          <datalist id="ys-lus-list"><option value="SD"><option value="FD"><option value="BR"><option value="TBR"></datalist>
+          <datalist id="ys-proc-list"><option value="DTY"><option value="FDY"><option value="HOY"><option value="ATY"><option value="ACY"><option value="ATCY"><option value="SCY"><option value="POY"></datalist>
+        </div>
+        <div class="yspec-preview-row">
+          <input id="y-spec" type="text" placeholder="例：T 75/48 SD HOY REC" oninput="clearYarnErr('spec')">
+          <button type="button" class="link-btn" id="y-spec-mode-btn" onclick="toggleYarnSpecMode()">改為手動輸入</button>
+        </div>
+        <div class="field-hint" id="y-spec-hint">由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收</div>
+        <div class="field-err" id="y-err-spec" style="display:none">請填寫紗線規格（至少材質＋丹尼數）</div>
+      </div>
+
       <div class="field"><label>功能</label><div class="mchips" id="y-func-chips"></div>
         <div class="next-edit-row" style="margin-top:8px"><input type="text" id="y-func-new" placeholder="清單沒有的功能，輸入後按「加入」" onkeydown="if(event.key==='Enter'){event.preventDefault();addYarnFuncOption();}"><button type="button" class="btn-log" onclick="addYarnFuncOption()">加入</button></div>
       </div>
 
-      <div class="mf-sec">報價與供應 <span class="mf-hint">報價一律為 TWD／kg</span></div>
-      <div class="mf-grid c4">
-        <div class="field"><label>報價（TWD/kg）</label><input id="y-price" type="number" step="any" inputmode="decimal" placeholder="例：168"></div>
-        <div class="field"><label>報價日期</label><input id="y-pricedate" type="date"></div>
-        <div class="field"><label>MOQ（kg）</label><input id="y-moq" type="text" placeholder="例：300"></div>
-        <div class="field"><label>大貨交期</label><input id="y-lead" type="text" placeholder="例：30 天"></div>
+      <button type="button" class="ymore-toggle" id="y-more-toggle" onclick="toggleYarnMore()"><i class="ti ti-chevron-down"></i> <span>更多欄位（紗名、MOQ、交期、狀態、下一步、備註…）</span></button>
+      <div id="y-more" style="display:none">
+        <div class="mf-grid c3">
+          <div class="field"><label>紗名／型號</label><input id="y-name" type="text" placeholder="例：中空紗、T400、十字斷面"><div class="field-hint">斷面、特殊紗種、品牌型號等</div></div>
+          <div class="field"><label>MOQ（kg）</label><input id="y-moq" type="text" placeholder="例：300"></div>
+          <div class="field"><label>大貨交期</label><input id="y-lead" type="text" placeholder="例：30 天"></div>
+        </div>
+        <div class="mf-grid c2">
+          <div class="field"><label>報價日期 <span id="y-pricedate-lock" class="mf-hint"></span></label><input id="y-pricedate" type="date" onchange="updateYarnValidityHint()"></div>
+          <div class="field"><label>規格書／資料連結</label><input id="y-link" type="url" placeholder="TDS 或 Drive 連結"></div>
+        </div>
+        <div class="field"><label>狀態</label><select id="y-status" class="chip-select"></select><div class="mchips" id="y-status-chips"></div></div>
+        <div class="mf-grid next-grid">
+          <div class="field"><label>下一步要做什麼</label><input id="y-next" type="text" placeholder="例：跟曉星索樣 2kg"></div>
+          <div class="field"><label>下一步日期</label><input id="y-nextdate" type="date"></div>
+        </div>
+        <div class="field"><label>可能的用途／想法</label><textarea id="y-note" rows="2" placeholder="例：適合做 Run Top 的涼感面料"></textarea></div>
       </div>
-      <div class="field"><label>規格書／資料連結</label><input id="y-link" type="url" placeholder="選填，TDS 或 Drive 連結"></div>
-
-      <div class="mf-sec">進度</div>
-      <div class="field"><label>狀態</label><select id="y-status" class="chip-select"></select><div class="mchips" id="y-status-chips"></div></div>
-      <div class="mf-grid next-grid">
-        <div class="field"><label>下一步要做什麼</label><input id="y-next" type="text" placeholder="例：跟曉星索樣 2kg"></div>
-        <div class="field"><label>下一步日期</label><input id="y-nextdate" type="date"></div>
-      </div>
-
-      <div class="mf-sec">備註</div>
-      <div class="field"><label>可能的用途／想法</label><textarea id="y-note" rows="3" placeholder="例：適合做 Run Top 的涼感面料；紗廠說可以做原液染"></textarea></div>
     </div>
     <div class="modal-btns modal-foot">
       <button class="btn-cancel" onclick="closeYarnModal()">取消</button>
@@ -2448,7 +2523,10 @@ const YARN_DEFAULT_STATUSES=['評估中','已用於開發'];
 const YARN_STATUS_COLORS={'評估中':{bg:'#EEEDFE',fg:'#3C3489',border:'#3C3489'},'已用於開發':{bg:'#E3F1E6',fg:'#1F6D3A',border:'#1F6D3A'},'暫不考慮':{bg:'#EEEEEC',fg:'#5F5E5A',border:'#5F5E5A'}};
 const YARN_DEFAULT_FUNCS=['涼感','回收','T2T回收','海洋回收','原抽','生物基','抗菌','吸濕排汗','防汗漬','抗UV','保暖','輕量','防潑水','耐磨'];
 const YARN_STALLED_DAYS=14;
-const YARN_FLAGS=[['idea','想法池（未串聯開發）'],['nextOverdue','下一步逾期'],['stalled','停滯（'+YARN_STALLED_DAYS+'天無更新）']];
+const YARN_FLAGS=[['idea','想法池（未串聯開發）'],['expiring','報價 30 天內到期'],['expired','報價已過期'],['nextOverdue','下一步逾期'],['stalled','停滯（'+YARN_STALLED_DAYS+'天無更新）']];
+const YARN_PRICE_VALID_MONTHS=3,YARN_EXPIRING_DAYS=30;
+let yarnViewMode='table',yarnSort={key:'',dir:1},yarnSpecManual=false;
+try{const v=localStorage.getItem('dt_yarnView');if(v==='card'||v==='table')yarnViewMode=v;}catch(e){}
 let yarnList=[],yarnRef=null,unsubscribeYarns=null,editingYarnId=null,openYarnCardId=null,yarnGroupBy='none',yarnGroupKeys=[],yarnModalFuncs=[];
 const activeYarnStatuses=new Set(YARN_DEFAULT_STATUSES),activeYarnFuncs=new Set(),activeYarnFlags=new Set(),yarnGroupExpanded=new Set(),expandedYarnLogIds=new Set();
 try{const g=localStorage.getItem('dt_yarnGroupBy');if(['none','supplier','status'].includes(g))yarnGroupBy=g;}catch(e){}
@@ -2457,6 +2535,51 @@ function normalizeYarnItem(y){return {...y,functions:Array.isArray(y.functions)?
 function canEditYarn(y){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||y.createdBy===currentUserEmail);}
 function yarnFuncOptions(){const s=new Set(YARN_DEFAULT_FUNCS);yarnList.forEach(y=>y.functions.forEach(f=>f&&s.add(f)));return [...s];}
 function yarnPriceText(y){if(y.price===''||y.price==null)return '';return `TWD ${y.price}/kg`;}
+/* ── 報價有效期：一律 = 報價日期 + 3 個月（系統計算，不能手動修改）── */
+function addMonths(dateStr,n){
+  if(!dateStr||!/^\d{4}-\d{2}-\d{2}$/.test(dateStr))return '';
+  const [Y,M,D]=dateStr.split('-').map(Number);
+  const t=new Date(Date.UTC(Y,M-1+n,1));const last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();
+  t.setUTCDate(Math.min(D,last));return t.toISOString().slice(0,10);
+}
+function yarnValidUntil(y){return (y.price===''||y.price==null||!y.priceDate)?'':addMonths(y.priceDate,YARN_PRICE_VALID_MONTHS);}
+function yarnValidity(y){
+  const vu=yarnValidUntil(y);if(!vu)return {state:'none',until:''};
+  const du=daysUntil(vu);
+  return {state:du<0?'exp':(du<=YARN_EXPIRING_DAYS?'soon':'ok'),until:vu,days:du};
+}
+function yarnValidityBadge(y,withDate){
+  const v=yarnValidity(y);if(v.state==='none')return '';
+  const label={ok:'有效',soon:`${v.days} 天後到期`,exp:'已過期'}[v.state];
+  return `<span class="vbadge ${v.state}" title="有效至 ${v.until}">${label}${withDate?'・至 '+v.until.slice(2):''}</span>`;
+}
+const isYarnPriceExpired=y=>yarnValidity(y).state==='exp';
+const isYarnPriceExpiring=y=>yarnValidity(y).state==='soon';
+// 報價紀錄：與外部成本表寫入的 priceHistory 格式相容 {price,date,validUntil,src,ref,by,at}
+function yarnPriceHistory(y){
+  let h=Array.isArray(y.priceHistory)?y.priceHistory.filter(e=>e&&e.price!==''&&e.price!=null):[];
+  if(!h.length&&y.price!==''&&y.price!=null)h=[{price:y.price,date:y.priceDate||'',src:'',ref:'',by:y.createdBy||''}];
+  // 新到舊：先比報價日期，再比輸入時間，同一天則以後加入的為新
+  return h.map((e,i)=>({...e,validUntil:addMonths(e.date,YARN_PRICE_VALID_MONTHS),_i:i})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.at||'').localeCompare(String(a.at||''))||b._i-a._i);
+}
+/* ── 紗線規格：材質 丹尼數/孔數 光澤 加工 REC ── */
+const YARN_ELASTANE=['spandex','lycra','roica','op'];
+function composeSpecFromParts(p){
+  const mat=String(p.mat||'').trim(),den=String(p.den||'').trim().replace(/d$/i,''),fil=String(p.fil||'').trim().replace(/f$/i,'');
+  if(!mat||!den)return '';
+  if(YARN_ELASTANE.includes(mat.toLowerCase()))return `${den}D ${mat}`;
+  return [mat.length<=4?mat.toUpperCase():mat,den+(fil?'/'+fil:''),String(p.lus||'').trim().toUpperCase(),String(p.proc||'').trim().toUpperCase(),p.rec?'REC':''].filter(Boolean).join(' ');
+}
+function parseSpecToParts(spec){
+  const s=String(spec||'').trim().replace(/\s+/g,' ');if(!s)return null;
+  let m=s.match(/^(\d+(?:\.\d+)?)\s*D\s+(Spandex|Lycra|Roica|OP)$/i);
+  if(m)return {mat:m[2][0].toUpperCase()+m[2].slice(1),den:m[1],fil:'',lus:'',proc:'',rec:false};
+  m=s.match(/^([A-Za-z][A-Za-z0-9]*)\s+(\d+(?:\.\d+)?)\s*D?(?:\s*\/\s*(\d+)\s*F?)?(?:\s+(SD|FD|BR|TBR))?(?:\s+([A-Za-z]{2,5}))?(?:\s+(REC))?$/i);
+  if(!m)return null;
+  const p5=m[5]||'';const p5IsRec=/^rec$/i.test(p5);
+  if(p5IsRec&&m[6])return null;
+  return {mat:m[1],den:m[2],fil:m[3]||'',lus:(m[4]||'').toUpperCase(),proc:p5IsRec?'':p5.toUpperCase(),rec:!!m[6]||p5IsRec};
+}
 const normTxt=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 function linkedDevItems(yid){
   const out=[];customers.forEach(c=>(c.yarnRows||[]).forEach((r,i)=>{if(r.yarnId===yid)out.push({c,i,r});}));return out;
@@ -2511,6 +2634,8 @@ function filteredYarns(){
     if(activeYarnStatuses.size&&!activeYarnStatuses.has(y.status))return false;
     if(activeYarnFuncs.size&&![...activeYarnFuncs].some(f=>y.functions.includes(f)))return false;
     if(activeYarnFlags.has('idea')&&!isYarnIdea(y))return false;
+    if(activeYarnFlags.has('expiring')&&!isYarnPriceExpiring(y))return false;
+    if(activeYarnFlags.has('expired')&&!isYarnPriceExpired(y))return false;
     if(activeYarnFlags.has('nextOverdue')&&!isYarnNextOverdue(y))return false;
     if(activeYarnFlags.has('stalled')&&!isYarnStalled(y))return false;
     if(sup&&String(y.supplier||'').trim()!==sup)return false;
@@ -2529,7 +2654,8 @@ function yarnCardHTML(y){
   const linked=linkedDevItems(y.id).length,idea=isYarnIdea(y),nextOver=isYarnNextOverdue(y),stalled=isYarnStalled(y);
   const sc=YARN_STATUS_COLORS[y.status];
   const[abg,atxt]=avatarColors(y.supplier);
-  const sub=[escHtml(y.supplier||'—'),y.name?escHtml(y.name):'',yarnPriceText(y)?escHtml(yarnPriceText(y)):''].filter(Boolean).join(' · ');
+  const vstate=yarnValidity(y).state;
+  const sub=[escHtml(y.supplier||'—'),y.name?escHtml(y.name):'',yarnPriceText(y)?`<span class="${vstate==='exp'?'price-exp':''}">${escHtml(yarnPriceText(y))}</span> ${yarnValidityBadge(y)}`:''].filter(Boolean).join(' · ');
   const funcs=y.functions.length?`<div style="margin-top:4px">${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</div>`:'';
   const nextHTML=(y.nextStep||y.nextDate)?`<div class="print-next${nextOver?' overdue':''}">${nextOver?'<i class="ti ti-alert-triangle" style="font-size:12px;vertical-align:-1px"></i> ':''}下一步：${escHtml(y.nextStep||'—')}${y.nextDate?`（${y.nextDate.slice(5)}）`:''}</div>`:'';
   const latest=y.logs.length?y.logs[0]:null;
@@ -2540,8 +2666,11 @@ function devItemLine(c,extra){return `<div class="linked-item"><div class="li-ma
 function yarnBodyHTML(y){
   const editable=canEditYarn(y),canLog=!isReadOnly(currentUserEmail),canCreate=!isReadOnly(currentUserEmail);
   const link=y.link&&/^https?:\/\//i.test(y.link)?`<a href="${escHtml(y.link)}" target="_blank" rel="noopener">開啟</a>`:escHtml(y.link||'');
-  const info=[['紗廠',y.supplier],['紗線規格',y.spec],['紗名／型號',y.name],['報價',yarnPriceText(y)+(y.priceDate?'（'+y.priceDate+'）':'')],['MOQ',y.moq?(/kg$/i.test(String(y.moq).trim())?y.moq:y.moq+' kg'):''],['大貨交期',y.lead],['建立者',displayName(y.createdBy)]].filter(([,v])=>v&&String(v).trim()).map(([k,v])=>`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`).join('')+(link?`<div class="info-item">規格書：<strong>${link}</strong></div>`:'');
+  const info=[['紗廠',y.supplier],['紗線規格',y.spec],['紗名／型號',y.name],['最新報價',yarnPriceText(y)?yarnPriceText(y)+(y.priceDate?'（'+y.priceDate+' 報價，有效至 '+yarnValidUntil(y)+'）':''):''],['MOQ',y.moq?(/kg$/i.test(String(y.moq).trim())?y.moq:y.moq+' kg'):''],['大貨交期',y.lead],['建立者',displayName(y.createdBy)]].filter(([,v])=>v&&String(v).trim()).map(([k,v])=>`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`).join('')+(link?`<div class="info-item">規格書：<strong>${link}</strong></div>`:'');
   const note=y.note?`<div class="info-item-block">用途／想法：<strong>${escHtml(y.note).replace(/\n/g,'<br>')}</strong></div>`:'';
+  const hist=yarnPriceHistory(y);
+  const histRows=hist.map((e,i)=>{const prev=hist[i+1];const diff=prev&&Number(prev.price)?Number(e.price)-Number(prev.price):0;const trend=diff>0?`<span class="trend-up">▲ ${Math.round(diff*100)/100}</span>`:(diff<0?`<span class="trend-down">▼ ${Math.round(-diff*100)/100}</span>`:'');const exp=e.validUntil&&e.validUntil<TODAY;return `<tr><td>${escHtml(e.date||'—')}</td><td class="num${exp?' price-exp':''}">${escHtml(e.price)}</td><td>${trend}</td><td>${e.validUntil?escHtml(e.validUntil)+(i===0?' '+yarnValidityBadge(y):''):'—'}</td><td>${escHtml([e.src,e.ref].filter(Boolean).join(' ')||'—')}</td><td>${escHtml(e.by?displayName(e.by):'—')}</td></tr>`;}).join('');
+  const histHTML=`<div class="section-label">報價紀錄 <span class="mf-hint">TWD/kg，有效期一律 ${YARN_PRICE_VALID_MONTHS} 個月</span></div>`+(hist.length?`<table class="phist"><thead><tr><th>報價日期</th><th style="text-align:right">報價</th><th>漲跌</th><th>有效至</th><th>來源</th><th>輸入者</th></tr></thead><tbody>${histRows}</tbody></table>`:'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">尚無報價</div>')+(editable?`<div class="next-edit-row"><input type="number" step="any" min="0" id="yprice-new-${y.id}" placeholder="新報價（TWD/kg）" style="max-width:200px"><button class="btn-log" onclick="quickUpdateYarnPrice('${y.id}')">更新報價</button><span class="mf-hint">報價日期自動記為今天</span></div>`:'');
   const statusBtns=YARN_STATUSES.map(s=>{const sel=y.status===s,c=YARN_STATUS_COLORS[s];const style=sel?`background:${c.bg};color:${c.fg};border-color:${c.border}`:'';return editable?`<button class="status-btn${sel?' sel':''}" style="${style}" onclick="setYarnField('${y.id}','status','${s}')">${s}</button>`:`<span class="status-btn${sel?' sel':''}" style="${style}${sel?'':';opacity:.5'}">${s}</span>`;}).join('');
   const nextEdit=editable?`<div class="next-edit-row"><input type="text" id="ynext-${y.id}" value="${escHtml(y.nextStep||'')}" placeholder="下一步要做什麼"><input type="date" id="ynextdate-${y.id}" value="${y.nextDate||''}"><button class="btn-log" onclick="saveYarnNext('${y.id}')">更新</button></div>`:`<div style="font-size:13px;margin-bottom:6px">${escHtml(y.nextStep||'—')}${y.nextDate?'（'+y.nextDate+'）':''}</div>`;
   const linked=linkedDevItems(y.id);
@@ -2554,7 +2683,7 @@ function yarnBodyHTML(y){
   const logsToggle=y.logs.length>LOG_PREVIEW_COUNT?`<button class="btn-log-toggle" onclick="toggleYarnLogsExpand('${y.id}')">${logsExpanded?'收合紀錄':'展開全部 '+y.logs.length+' 筆紀錄'}</button>`:'';
   const dupBtn=canCreate?`<button class="btn-edit-c" onclick="duplicateYarn('${y.id}')"><i class="ti ti-copy"></i> 複製</button>`:'';
   const footer=editable?`<div class="card-footer">${createBtn}${dupBtn}<button class="btn-edit-c" onclick="openYarnModal('${y.id}')"><i class="ti ti-edit"></i> 編輯</button><button class="btn-del-c" onclick="deleteYarn('${y.id}')"><i class="ti ti-trash"></i> 刪除</button></div>`:`<div class="card-footer" style="justify-content:space-between"><span style="color:var(--color-text-tertiary);font-size:12px"><i class="ti ti-lock" style="margin-right:4px"></i>唯讀・僅建立者可編輯基本資料${canLog?'，可新增討論紀錄':''}</span><span>${createBtn}${dupBtn}</span></div>`;
-  return `${info?`<div class="info-grid">${info}</div>`:''}${y.functions.length?`<div style="margin:4px 0 8px">${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</div>`:''}${note}<div class="section-label">狀態</div><div class="status-grid">${statusBtns}</div><div class="section-label">下一步</div>${nextEdit}<div class="section-label">已用於開發項目（${linked.length}）</div>${linkedHTML}${suggHTML}<div class="divider"></div><div class="section-label" style="margin-top:0">討論紀錄</div>${y.logs.length===0?'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">尚無記錄</div>':''}${logsHTML}${logsToggle}${canLog?`<div class="add-log-row"><input class="log-input" id="ylog-inp-${y.id}" type="text" placeholder="記錄這次跟紗廠討論的內容、報價、樣紗狀況…" onkeydown="if(event.key==='Enter')addYarnLog('${y.id}')"><button class="btn-log" onclick="addYarnLog('${y.id}')">新增</button></div>`:''}${footer}`;
+  return `${info?`<div class="info-grid">${info}</div>`:''}${y.functions.length?`<div style="margin:4px 0 8px">${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</div>`:''}${note}${histHTML}<div class="section-label">狀態</div><div class="status-grid">${statusBtns}</div><div class="section-label">下一步</div>${nextEdit}<div class="section-label">已用於開發項目（${linked.length}）</div>${linkedHTML}${suggHTML}<div class="divider"></div><div class="section-label" style="margin-top:0">討論紀錄</div>${y.logs.length===0?'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">尚無記錄</div>':''}${logsHTML}${logsToggle}${canLog?`<div class="add-log-row"><input class="log-input" id="ylog-inp-${y.id}" type="text" placeholder="記錄這次跟紗廠討論的內容、報價、樣紗狀況…" onkeydown="if(event.key==='Enter')addYarnLog('${y.id}')"><button class="btn-log" onclick="addYarnLog('${y.id}')">新增</button></div>`:''}${footer}`;
 }
 function buildYarnGroupedHTML(list,forceOpen){
   const keyOf=y=>yarnGroupBy==='status'?y.status:String(y.supplier||'').trim();
@@ -2582,9 +2711,57 @@ function renderYarns(){
   const gt=document.getElementById('yarn-group-tools');if(gt)gt.style.display=(yarnGroupBy!=='none'&&!searching)?'':'none';
   const n=f=>list.filter(f).length;
   const stat=(num,label,kind,val)=>{const on=kind&&({flag:activeYarnFlags,status:activeYarnStatuses}[kind]).has(val)&&!(kind==='status'&&activeYarnStatuses.size!==1);return `<div class="stat-card${on?' active':''}"${kind?` onclick="${kind==='flag'?`toggleYarnSet('flag','${val}')`:`selectYarnStatusOnly('${val}')`}"`:''}><div class="stat-num">${num}</div><div class="stat-label">${label}</div></div>`;};
-  document.getElementById('yarn-stats-row').innerHTML=stat(list.length,'紗線數')+stat(n(isYarnIdea),'想法池','flag','idea')+stat(n(isYarnNextOverdue),'下一步逾期','flag','nextOverdue')+stat(n(isYarnStalled),'停滯','flag','stalled')+['評估中','已用於開發'].map(s=>stat(n(y=>y.status===s),s,'status',s)).join('');
+  document.getElementById('yarn-stats-row').innerHTML=stat(list.length,'紗線數')+stat(n(isYarnIdea),'想法池','flag','idea')+stat(n(isYarnPriceExpiring),'報價將到期','flag','expiring')+stat(n(isYarnPriceExpired),'報價已過期','flag','expired')+stat(n(isYarnNextOverdue),'下一步逾期','flag','nextOverdue')+stat(n(isYarnStalled),'停滯','flag','stalled');
+  const vt=document.getElementById('yview-table'),vc=document.getElementById('yview-card');if(vt&&vc){vt.classList.toggle('checked',yarnViewMode==='table');vc.classList.toggle('checked',yarnViewMode==='card');vt.style.cssText=chipStyle(yarnViewMode==='table',YARN_STATUS_COLORS['評估中']);vc.style.cssText=chipStyle(yarnViewMode==='card',YARN_STATUS_COLORS['評估中']);}
   if(!list.length){el.innerHTML=`<div class="empty"><i class="ti ti-clipboard-off" style="font-size:32px;display:block;margin-bottom:8px"></i>${yarnList.length?'沒有符合的紗線':'還沒有紗線紀錄，按右上角「新增紗線」開始'}</div>`;return;}
+  if(yarnViewMode==='table'){el.innerHTML=yarnTableHTML(list,searching);return;}
   el.innerHTML=yarnGroupBy==='none'?list.map(yarnCardHTML).join(''):buildYarnGroupedHTML(list,searching);
+}
+/* ── 表格檢視 ── */
+function setYarnView(v){yarnViewMode=v;try{localStorage.setItem('dt_yarnView',v);}catch(e){}renderYarns();}
+const YARN_SORTERS={supplier:y=>String(y.supplier||''),spec:y=>String(y.spec||''),price:y=>(y.price===''||y.price==null)?null:Number(y.price),valid:y=>yarnValidUntil(y)||null,status:y=>YARN_STATUSES.indexOf(y.status),updated:y=>String(y.updatedAt||'')};
+function setYarnSort(k){if(yarnSort.key===k)yarnSort.dir=-yarnSort.dir;else yarnSort={key:k,dir:1};renderYarns();}
+function sortYarnList(list){
+  if(!yarnSort.key||!YARN_SORTERS[yarnSort.key])return list;
+  const f=YARN_SORTERS[yarnSort.key];
+  return list.slice().sort((a,b)=>{const x=f(a),z=f(b);if(x===null&&z===null)return 0;if(x===null)return 1;if(z===null)return -1;return (typeof x==='number'?x-z:String(x).localeCompare(String(z),'zh-Hant'))*yarnSort.dir;});
+}
+function yarnRowHTML(y,cols){
+  const open=openYarnCardId===y.id,linked=linkedDevItems(y.id).length,sc=YARN_STATUS_COLORS[y.status],v=yarnValidity(y);
+  const price=yarnPriceText(y)?`<span class="${v.state==='exp'?'price-exp':''}">${escHtml(y.price)}</span>`:'<span class="ysub">—</span>';
+  const tags=[linked?`<span class="link-badge">用於 ${linked}</span>`:(isYarnIdea(y)?'<span class="idea-badge">想法池</span>':''),isYarnNextOverdue(y)?'<span class="flag-badge">下一步逾期</span>':''].filter(Boolean).join(' ');
+  return `<tr class="yrow${open?' open':''}" id="yrow-${y.id}" onclick="toggleYarnCard('${y.id}')"><td>${escHtml(y.supplier||'—')}</td><td><div class="spec-cell">${escHtml(y.spec||'—')}</div>${y.name?`<div class="ysub">${escHtml(y.name)}</div>`:''}</td><td>${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</td><td class="num">${price}</td><td>${v.state==='none'?'<span class="ysub">—</span>':`${escHtml(v.until)}<br>${yarnValidityBadge(y)}`}</td><td><span class="badge" style="background:${sc.bg};color:${sc.fg}">${y.status}</span>${tags?'<div style="margin-top:4px">'+tags+'</div>':''}</td><td class="ysub" style="white-space:nowrap">${escHtml(y.updatedAt||'')}</td></tr>${open?`<tr class="ydetail"><td colspan="${cols}"><div class="ydetail-body" id="ybody-${y.id}">${yarnBodyHTML(y)}</div></td></tr>`:''}`;
+}
+function yarnTableHTML(list,forceOpen){
+  const cols=7;
+  const th=(k,l,cls)=>`<th${cls?' class="'+cls+'"':''} onclick="setYarnSort('${k}')">${l}${yarnSort.key===k?`<i class="ti ti-arrow-${yarnSort.dir>0?'up':'down'} sort-ic"></i>`:''}</th>`;
+  const head=`<thead><tr>${th('supplier','紗廠')}${th('spec','紗線規格／紗名')}<th style="cursor:default">功能</th>${th('price','報價 TWD/kg','num')}${th('valid','有效至')}${th('status','狀態')}${th('updated','更新')}</tr></thead>`;
+  let body='';
+  if(yarnGroupBy==='none'){body=sortYarnList(list).map(y=>yarnRowHTML(y,cols)).join('');yarnGroupKeys=[];}
+  else{
+    const keyOf=y=>yarnGroupBy==='status'?y.status:String(y.supplier||'').trim();
+    const groups=new Map();list.forEach(y=>{const k=keyOf(y)||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(y);});
+    const ordered=[...groups.entries()].sort((a,b)=>{if(a[0]==='')return 1;if(b[0]==='')return -1;if(yarnGroupBy==='status')return YARN_STATUSES.indexOf(a[0])-YARN_STATUSES.indexOf(b[0]);return b[1].length-a[1].length||a[0].localeCompare(b[0],'zh-Hant');});
+    yarnGroupKeys=ordered.map(([k])=>k);
+    body=ordered.map(([key,items],i)=>{const open=forceOpen||yarnGroupExpanded.has(yarnGroupBy+'|'+key);return `<tr class="ygroup" onclick="toggleYarnGroup(${i})"><td colspan="${cols}"><i class="ti ti-chevron-${open?'down':'right'}"></i> ${key===''?'未填寫':escHtml(key)}　<span class="group-count">${items.length} 支</span></td></tr>${open?sortYarnList(items).map(y=>yarnRowHTML(y,cols)).join(''):''}`;}).join('');
+  }
+  return `<div class="ytable-wrap"><table class="ytable">${head}<tbody>${body}</tbody></table></div>`;
+}
+function quickUpdateYarnPrice(id){
+  const y=guardYarnEdit(id);if(!y)return;
+  const inp=document.getElementById('yprice-new-'+id);const raw=inp?inp.value.trim():'';const v=parseFloat(raw);
+  if(raw===''||!(v>=0)){showToast('請輸入報價');return;}
+  const upd=buildYarnPriceUpdate(y,v,TODAY,'手動');
+  yarnRef.doc(id).update({...upd,updatedAt:TODAY}).then(()=>showToast('✓ 已更新報價，有效至 '+upd.priceValidUntil)).catch(err=>showToast('✗ 更新失敗：'+err.message));
+}
+// 新報價：寫入 price / priceDate / priceValidUntil，並在 priceHistory 與討論紀錄各加一筆
+function buildYarnPriceUpdate(y,price,date,src){
+  const before=yarnPriceText(y),after=`TWD ${price}/kg`;
+  const vu=addMonths(date,YARN_PRICE_VALID_MONTHS);
+  const hist=Array.isArray(y.priceHistory)?y.priceHistory.slice():[];
+  if(!hist.length&&y.price!==''&&y.price!=null)hist.push({price:y.price,date:y.priceDate||'',validUntil:addMonths(y.priceDate,YARN_PRICE_VALID_MONTHS),src:'',ref:'',by:y.createdBy||'',at:y.priceDate||''});
+  hist.push({price,date,validUntil:vu,src:src||'手動',ref:'',by:currentUserEmail,at:TODAY});
+  return {price,priceDate:date,priceValidUntil:vu,currency:'TWD',unit:'kg',priceHistory:hist,logs:[{id:newLogId(),date:TODAY,text:before?`報價更新：${before} → ${after}`:`初次報價：${after}`},...(y.logs||[])]};
 }
 function selectYarnStatusOnly(s){if(activeYarnStatuses.size===1&&activeYarnStatuses.has(s)){activeYarnStatuses.clear();YARN_DEFAULT_STATUSES.forEach(x=>activeYarnStatuses.add(x));}else{activeYarnStatuses.clear();activeYarnStatuses.add(s);}syncYarnChips();renderYarns();}
 function toggleYarnCard(id){openYarnCardId=openYarnCardId===id?null:id;renderYarns();}
@@ -2648,6 +2825,61 @@ function addYarnFuncOption(){
   inp.value='';renderYarnFuncChips();
 }
 const YARN_MODAL_FIELDS=[['y-supplier','supplier'],['y-name','name'],['y-spec','spec'],['y-price','price'],['y-pricedate','priceDate'],['y-moq','moq'],['y-lead','lead'],['y-link','link'],['y-next','nextStep'],['y-nextdate','nextDate'],['y-note','note']];
+const YARN_SPEC_PART_IDS={mat:'ys-mat',den:'ys-den',fil:'ys-fil',lus:'ys-lus',proc:'ys-proc'};
+function readSpecParts(){const p={};Object.entries(YARN_SPEC_PART_IDS).forEach(([k,id])=>{p[k]=document.getElementById(id).value;});p.rec=document.getElementById('ys-rec').checked;return p;}
+function fillSpecParts(p){Object.entries(YARN_SPEC_PART_IDS).forEach(([k,id])=>{document.getElementById(id).value=p&&p[k]?p[k]:'';});document.getElementById('ys-rec').checked=!!(p&&p.rec);}
+function composeYarnSpec(){if(yarnSpecManual)return;document.getElementById('y-spec').value=composeSpecFromParts(readSpecParts());clearYarnErr('spec');}
+function setYarnSpecMode(manual){
+  yarnSpecManual=manual;
+  document.getElementById('y-spec-builder').style.display=manual?'none':'';
+  document.getElementById('y-spec').readOnly=!manual;
+  document.getElementById('y-spec-mode-btn').textContent=manual?'改用欄位組合':'改為手動輸入';
+  document.getElementById('y-spec-hint').textContent=manual?'特殊紗可自由輸入，建議仍依「材質 丹尼數/孔數 光澤 加工 回收」順序':'由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收';
+}
+function toggleYarnSpecMode(){
+  if(yarnSpecManual){
+    const cur=document.getElementById('y-spec').value;const p=parseSpecToParts(cur);
+    if(p)fillSpecParts(p);else if(cur.trim()&&!confirm('目前的寫法無法自動拆解，切換後需重新選填欄位，確定嗎？'))return;
+    setYarnSpecMode(false);composeYarnSpec();
+  }else setYarnSpecMode(true);
+}
+function setYarnMore(open){document.getElementById('y-more').style.display=open?'':'none';const t=document.getElementById('y-more-toggle');t.querySelector('.ti').className='ti ti-chevron-'+(open?'up':'down');t.querySelector('span').textContent=open?'收合更多欄位':'更多欄位（紗名、MOQ、交期、狀態、下一步、備註…）';}
+function toggleYarnMore(){setYarnMore(document.getElementById('y-more').style.display==='none');}
+function clearYarnErr(k){const e=document.getElementById('y-err-'+k);if(e)e.style.display='none';}
+function yarnPriceDateEditable(){return ADMIN_EMAILS.includes(currentUserEmail);}
+function updateYarnValidityHint(){
+  const hint=document.getElementById('y-valid-hint');if(!hint)return;
+  const price=document.getElementById('y-price').value.trim();
+  const existing=editingYarnId?yarnList.find(x=>x.id===editingYarnId):null;
+  const changed=!existing||String(existing.price)!==price;
+  let d=document.getElementById('y-pricedate').value;
+  if(price!==''&&changed&&!(yarnPriceDateEditable()&&d))d=TODAY;
+  if(price!==''&&!d)d=TODAY;
+  hint.textContent=price===''?'有填報價時，系統自動記錄報價日期，有效期 3 個月':`報價日期 ${d}，有效至 ${addMonths(d,YARN_PRICE_VALID_MONTHS)}（系統計算）`;
+}
+function applyYarnPaste(){
+  const raw=document.getElementById('y-paste').value.trim();if(!raw)return;
+  let t=' '+raw.replace(/\s+/g,' ')+' ';const got=[];
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const sups=[...new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier).filter(Boolean)])].sort((a,b)=>b.length-a.length);
+  const sup=sups.find(x=>t.toLowerCase().includes(x.toLowerCase()));
+  if(sup){document.getElementById('y-supplier').value=sup;clearYarnErr('supplier');t=t.replace(new RegExp(esc(sup),'i'),' ');got.push('紗廠');}
+  const pm=t.match(/(?:NT\$|NTD|TWD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:元|塊|NTD|TWD|\/\s*kg|\/公斤)/i);
+  if(pm){document.getElementById('y-price').value=pm[1]||pm[2];t=t.replace(pm[0],' ');got.push('報價');}
+  const sm=t.match(/(\d+(?:\.\d+)?)\s*D\s+(Spandex|Lycra|Roica|OP)\b/i)||t.match(/\b([A-Za-z][A-Za-z0-9]*)\s*(\d+(?:\.\d+)?)\s*D?\s*\/\s*(\d+)\s*F?(?:\s+(SD|FD|BR|TBR))?(?:\s+(DTY|FDY|HOY|ATY|ACY|ATCY|SCY|POY))?(?:\s+(REC))?/i);
+  if(sm){
+    const norm=sm[0].trim().replace(/^([A-Za-z]+)(\d+(?:\.\d+)?\s*D?\s*\/)/i,'$1 $2').replace(/(\d)\s*D\s*\//i,'$1/').replace(/(\/\d+)\s*F\b/i,'$1');
+    const p=parseSpecToParts(norm);
+    if(p){setYarnSpecMode(false);fillSpecParts(p);composeYarnSpec();}else{setYarnSpecMode(true);document.getElementById('y-spec').value=sm[0].trim();}
+    t=t.replace(sm[0],' ');got.push('規格');
+  }
+  yarnFuncOptions().slice().sort((a,b)=>b.length-a.length).forEach(f=>{if(t.includes(f)){if(!yarnModalFuncs.includes(f))yarnModalFuncs.push(f);t=t.replace(f,' ');if(!got.includes('功能'))got.push('功能');}});
+  renderYarnFuncChips();
+  const rest=t.replace(/[,，、;；]/g,' ').replace(/\s+/g,' ').trim();
+  if(rest&&!document.getElementById('y-name').value){document.getElementById('y-name').value=rest;setYarnMore(true);got.push('紗名');}
+  updateYarnValidityHint();
+  showToast(got.length?'✓ 已填入：'+got.join('、')+'，請確認':'沒有辨識到可填入的內容');
+}
 function openYarnModal(id=null,copyFrom=null){
   if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');return;}
   const src=id?yarnList.find(x=>x.id===id):copyFrom;
@@ -2660,36 +2892,62 @@ function openYarnModal(id=null,copyFrom=null){
   document.getElementById('y-status').value=id&&src?src.status:'評估中';
   if(copyFrom){['y-spec','y-name','y-price','y-pricedate','y-next','y-nextdate','y-link'].forEach(f=>document.getElementById(f).value='');}
   if(!id&&!copyFrom)document.getElementById('y-pricedate').value='';
+  document.getElementById('y-paste').value='';
+  ['supplier','spec'].forEach(clearYarnErr);
+  const specNow=document.getElementById('y-spec').value;const parts=parseSpecToParts(specNow);
+  if(parts||!specNow.trim()){fillSpecParts(parts||{});setYarnSpecMode(false);if(parts)composeYarnSpec();}
+  else{fillSpecParts({});setYarnSpecMode(true);}
+  const pd=document.getElementById('y-pricedate');const adm=yarnPriceDateEditable();pd.disabled=!adm;
+  document.getElementById('y-pricedate-lock').textContent=adm?'（管理員可更正；有效期仍固定 3 個月）':'（系統自動記錄，不能修改）';
   yarnModalFuncs=src?[...(src.functions||[])]:[];
   document.getElementById('y-func-new').value='';
   renderYarnFuncChips();renderModalChips(['y-status']);
+  setYarnMore(!!(src&&(src.name||src.moq||src.lead||src.link||src.nextStep||src.nextDate||src.note||(id&&src.status!=='評估中'))));
+  updateYarnValidityHint();
   document.getElementById('yarn-modal-title').textContent=id?'編輯紗線':(copyFrom?'新增紗線（已複製紗廠、功能等，請填規格）':'新增紗線');
   const b=document.querySelector('#yarn-modal-bg .modal-body');if(b)b.scrollTop=0;
   document.getElementById('yarn-modal-bg').style.display='flex';
-  setTimeout(()=>document.getElementById(copyFrom?'y-spec':'y-supplier').focus(),50);
+  setTimeout(()=>document.getElementById(copyFrom?'ys-mat':'y-supplier').focus(),50);
 }
 function closeYarnModal(){document.getElementById('yarn-modal-bg').style.display='none';editingYarnId=null;}
 function duplicateYarn(id){const y=yarnList.find(x=>x.id===id);if(y)openYarnModal(null,y);}
 function saveYarn(){
   if(isReadOnly(currentUserEmail)){showToast('✗ 唯讀帳號無法新增或編輯');closeYarnModal();return;}
   let supplier=document.getElementById('y-supplier').value.replace(/\s+/g,' ').trim();
-  const spec=document.getElementById('y-spec').value.trim();
-  if(!supplier){document.getElementById('y-supplier').focus();showToast('請填寫紗廠');return;}
-  if(!spec){document.getElementById('y-spec').focus();showToast('請填寫紗線規格');return;}
+  if(!yarnSpecManual){const c=composeSpecFromParts(readSpecParts());if(c)document.getElementById('y-spec').value=c;}
+  const spec=document.getElementById('y-spec').value.replace(/\s+/g,' ').trim();
+  let bad=false;
+  if(!supplier){document.getElementById('y-err-supplier').style.display='block';bad=true;}
+  if(!spec){document.getElementById('y-err-spec').style.display='block';bad=true;}
+  if(bad){showToast('請填寫必填欄位');document.getElementById(!supplier?'y-supplier':(yarnSpecManual?'y-spec':'ys-mat')).focus();return;}
   const knownSup=[...new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier).filter(Boolean)])].find(s=>normTxt(s)===normTxt(supplier));if(knownSup)supplier=knownSup;
   const existing=editingYarnId?yarnList.find(x=>x.id===editingYarnId):null;
   if(editingYarnId&&(!existing||!canEditYarn(existing))){showToast('✗ 只有建立者可以編輯這筆資料');closeYarnModal();return;}
   const data={};YARN_MODAL_FIELDS.forEach(([f,k])=>{data[k]=document.getElementById(f).value.trim();});
-  data.supplier=supplier;data.price=data.price===''?'':(parseFloat(data.price)||0);data.currency='TWD';data.unit='kg';
-  if(data.price!==''&&!data.priceDate)data.priceDate=TODAY;
+  data.supplier=supplier;data.spec=spec;
   data.functions=[...yarnModalFuncs];data.status=document.getElementById('y-status').value;data.updatedAt=TODAY;
+  delete data.price;delete data.priceDate;
+  const priceRaw=document.getElementById('y-price').value.trim();
+  const newPrice=priceRaw===''?'':Math.max(0,parseFloat(priceRaw)||0);
+  const dateInput=document.getElementById('y-pricedate').value;
+  const adm=yarnPriceDateEditable();
+  const base=existing||{price:'',priceDate:'',priceHistory:[],logs:[]};
+  let priceUpd={};
+  if(newPrice!==''&&String(newPrice)!==String(base.price)){
+    priceUpd=buildYarnPriceUpdate(base,newPrice,(adm&&dateInput)?dateInput:TODAY,'手動');
+  }else if(newPrice===''&&base.price!==''&&base.price!=null){
+    priceUpd={price:'',priceDate:'',priceValidUntil:''};
+  }else if(newPrice!==''&&adm&&dateInput&&dateInput!==base.priceDate){
+    // 管理員更正報價日期：有效期跟著重算，並更新最新一筆報價紀錄
+    const hist=Array.isArray(base.priceHistory)?base.priceHistory.slice():[];
+    if(hist.length){let li=0;hist.forEach((e,i)=>{if(String(e.date||'')+String(e.at||'')>String(hist[li].date||'')+String(hist[li].at||''))li=i;});hist[li]={...hist[li],date:dateInput,validUntil:addMonths(dateInput,YARN_PRICE_VALID_MONTHS)};}
+    priceUpd={priceDate:dateInput,priceValidUntil:addMonths(dateInput,YARN_PRICE_VALID_MONTHS),...(hist.length?{priceHistory:hist}:{})};
+  }
+  Object.assign(data,priceUpd);
   if(existing){
-    const before=yarnPriceText(existing),after=yarnPriceText(data);
-    if(before!==after){data.logs=[{id:newLogId(),date:TODAY,text:`報價更新：${before||'（無）'} → ${after||'（無）'}`},...existing.logs];}
     yarnRef.doc(editingYarnId).update(data).catch(err=>showToast('✗ 更新失敗：'+err.message));
   }else{
-    const logs=data.price!==''?[{id:newLogId(),date:TODAY,text:`初次報價：${yarnPriceText(data)}`}]:[];
-    yarnRef.add({...data,createdBy:currentUserEmail,createdAt:TODAY,logs}).catch(err=>showToast('✗ 新增失敗：'+err.message));
+    yarnRef.add({price:'',priceDate:'',...data,currency:'TWD',unit:'kg',createdBy:currentUserEmail,createdAt:TODAY,logs:data.logs||[]}).catch(err=>showToast('✗ 新增失敗：'+err.message));
   }
   closeYarnModal();
 }
@@ -2756,8 +3014,8 @@ function buildExportSheet(view){
     const grouped=yarnGroupBy!=='none';
     const keyFn=y=>{const k=yarnGroupBy==='status'?y.status:String(y.supplier||'').trim();return {key:k||'',label:k||''};};
     const items=grouped?orderByGroup(list,keyFn,yarnGroupKeys):list.map(x=>({x,g:''}));
-    const headers=[...(grouped?['分組']:[]),'紗廠','紗線規格','紗名／型號','功能','報價 (TWD/kg)','報價日期','MOQ (kg)','大貨交期','狀態','用於開發項目','下一步','下一步日期','最後更新','建立者','討論紀錄（新到舊）','資料連結','用途／想法'];
-    const rows=items.map(({x:y,g})=>[...(grouped?[g]:[]),y.supplier||'',y.spec||'',y.name||'',(y.functions||[]).join('、'),y.price===''||y.price==null?'':y.price,y.priceDate||'',y.moq||'',y.lead||'',y.status||'',[...new Set(linkedDevItems(y.id).map(({c})=>c.article||'(無 Article#)'))].join('、'),y.nextStep||'',y.nextDate||'',y.updatedAt||'',displayName(y.createdBy),allLogsText(y),y.link||'',y.note||'']);
+    const headers=[...(grouped?['分組']:[]),'紗廠','紗線規格','紗名／型號','功能','最新報價 (TWD/kg)','報價日期','有效至','報價狀態','報價紀錄（新到舊）','MOQ (kg)','大貨交期','狀態','用於開發項目','下一步','下一步日期','最後更新','建立者','討論紀錄（新到舊）','資料連結','用途／想法'];
+    const rows=items.map(({x:y,g})=>[...(grouped?[g]:[]),y.supplier||'',y.spec||'',y.name||'',(y.functions||[]).join('、'),y.price===''||y.price==null?'':y.price,y.priceDate||'',yarnValidUntil(y),{ok:'有效',soon:'即將到期',exp:'已過期',none:''}[yarnValidity(y).state],yarnPriceHistory(y).map(e=>`${e.date||'—'}｜${e.price}｜有效至 ${e.validUntil||'—'}${e.src||e.ref?'｜'+[e.src,e.ref].filter(Boolean).join(' '):''}`).join('\n'),y.moq||'',y.lead||'',y.status||'',[...new Set(linkedDevItems(y.id).map(({c})=>c.article||'(無 Article#)'))].join('、'),y.nextStep||'',y.nextDate||'',y.updatedAt||'',displayName(y.createdBy),allLogsText(y),y.link||'',y.note||'']);
     return {name:'紗線庫',headers,rows};
   }
   return null;
@@ -2827,13 +3085,13 @@ setupBackdropClose('yarn-modal-bg',closeYarnModal);
 /* ────────────────────────────────────────────────────────────
    登入驗證：只有登入且信箱在白名單內的人，才能讀取/編輯 Firestore 資料
    ──────────────────────────────────────────────────────────── */
-const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
+const ALLOWED_EMAILS=['ches.0301@gmail.com','chesterh.yy@gmail.com','peter93133@gmail.com','clairelove1818@gmail.com','brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','vivianyuyuang@gmail.com','celinetsaiyuyuang@gmail.com'];
 const ADMIN_EMAILS=['ches.0301@gmail.com'];
-const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com','emilchen0920@gmail.com','clairelin2260@gmail.com'];
+const READONLY_EMAILS=['brendaramirezly@gmail.com','anre0630@gmail.com','ailsalin0615@gmail.com','celinetsaiyuyuang@gmail.com'];
 // 只在印花開發有編輯權限的帳號（其他分頁唯讀）
 const PRINT_ONLY_EDITORS=['celinetsaiyuyuang@gmail.com'];
 function canWritePrint(){return !!currentUserEmail&&(!isReadOnly(currentUserEmail)||PRINT_ONLY_EDITORS.includes(currentUserEmail));}
-const USER_NAMES={'ches.0301@gmail.com':'Chester GM','chesterh.yy@gmail.com':'Chester','peter93133@gmail.com':'Peter','joanna0112032@gmail.com':'Joanna','clairelove1818@gmail.com':'Claire','brendaramirezly@gmail.com':'Brenda','anre0630@gmail.com':'Andy','ailsalin0615@gmail.com':'Elsa','vivianyuyuang@gmail.com':'Vivian','celinetsaiyuyuang@gmail.com':'Celine','emilchen0920@gmail.com':'Emil','clairelin2260@gmail.com':'Claire Lin'};
+const USER_NAMES={'ches.0301@gmail.com':'Chester GM','chesterh.yy@gmail.com':'Chester','peter93133@gmail.com':'Peter','joanna0112032@gmail.com':'Joanna','clairelove1818@gmail.com':'Claire','brendaramirezly@gmail.com':'Brenda','anre0630@gmail.com':'Andy','ailsalin0615@gmail.com':'Elsa','vivianyuyuang@gmail.com':'Vivian','celinetsaiyuyuang@gmail.com':'Celine'};
 function isReadOnly(email){return READONLY_EMAILS.includes(email);}
 let currentUserEmail=null;
 function canEdit(c){return !!currentUserEmail&&!isReadOnly(currentUserEmail)&&(ADMIN_EMAILS.includes(currentUserEmail)||c.createdBy===currentUserEmail);}
