@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-27.5">
+<meta name="app-version" content="2026-12-30.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -400,6 +400,21 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .view-tab{border:none;background:none;padding:9px 14px;font-size:14px;font-weight:500;color:var(--color-text-tertiary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .view-tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);}
 /* 成本表 */
+.seg{display:inline-flex;border:0.5px solid var(--color-border-secondary);border-radius:8px;overflow:hidden;vertical-align:middle;}
+.seg button{border:none;background:none;padding:6px 14px;font-size:13px;font-family:inherit;color:var(--color-text-secondary);cursor:pointer;}
+.seg button+button{border-left:0.5px solid var(--color-border-secondary);}
+.seg button.on{background:#EEEDFE;color:#3C3489;font-weight:600;}
+.cs-src{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px;font-size:13px;color:var(--color-text-secondary);}
+.cs-moq{font-size:12px;line-height:1.6;color:var(--color-text-secondary);padding:2px 0 0 82px;}
+.cs-moq:empty,.cs-moqedit:empty{display:none;}
+.cs-moqedit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px 82px;font-size:12.5px;color:var(--color-text-secondary);}
+.cs-yrow .cs-moqedit input{width:110px;}
+.cs-moqsum{font-size:12.5px;line-height:1.6;color:#633806;background:#FAEEDA;border-radius:8px;padding:7px 11px;margin-top:8px;}
+.cs-moqsum:empty{display:none;}
+.greige .cs-yline{grid-template-columns:minmax(0,1fr) 110px;}
+.greige .cs-hint,.greige .cs-moq{padding-left:0;}.greige .cs-moqedit,.greige .cs-build{margin-left:0;}
+.greige .cs-build .g{grid-template-columns:1fr 2fr;}
+.kind-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#E6F1FB;color:#0C447C;white-space:nowrap;font-weight:500;}
 .cs-quote-row{display:flex;gap:6px;}
 .cs-quote-row input{flex:1;min-width:0;}
 .field .cs-quote-row select{width:82px;flex:0 0 auto;padding-left:6px;padding-right:4px;}
@@ -472,7 +487,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .requote-meta{font-size:12px;color:var(--color-text-secondary);margin-top:2px;}
 .requote-act{display:flex;gap:6px;align-items:center;}
 .requote-act input{width:96px;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);}
-@media (max-width:760px){.cs-build .g{grid-template-columns:repeat(3,minmax(0,1fr));}.cs-build,.cs-hint{margin-left:0;}.cs-hint{padding-left:0;}}
+@media (max-width:760px){.cs-build .g{grid-template-columns:repeat(3,minmax(0,1fr));}.cs-build,.cs-hint,.cs-moqedit{margin-left:0;}.cs-hint,.cs-moq{padding-left:0;}}
 @media (max-width:640px){
   .mf-grid.cs-half,.mf-grid.cs-top{grid-template-columns:repeat(2,minmax(0,1fr));}.cs-top>:last-child{grid-column:1/-1;}.cs-out{font-size:16px;}.field .cs-quote-row select{width:70px;font-size:13px;padding-left:4px;padding-right:0;}.cs-quote-row{gap:4px;}
   .cs-yline{grid-template-columns:62px minmax(0,1fr) 74px 26px;gap:6px;}
@@ -679,6 +694,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   <div class="filter-group">
     <span class="filter-group-label">紗廠</span>
     <select class="mini-select" id="yarn-supplier-filter" onchange="renderYarns()"><option value="">全部紗廠</option></select>
+    <select class="mini-select" id="yarn-kind-filter" aria-label="類型" onchange="renderYarns()"><option value="">紗線與胚布</option><option value="yarn">只看紗線</option><option value="greige">只看胚布</option></select>
   </div>
   <div class="filter-group">
     <span class="filter-group-label">分組檢視</span>
@@ -709,6 +725,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
     <span class="filter-group-label">品牌</span>
     <select class="mini-select" id="cost-brand-filter" onchange="renderCosts()"><option value="">全部品牌</option></select>
     <select class="mini-select" id="cost-assistant-filter" onchange="renderCosts()"><option value="">全部助理</option></select>
+    <select class="mini-select" id="cost-source-filter" aria-label="胚布來源" onchange="renderCosts()"><option value="">自織與購胚</option><option value="knit">只看自織</option><option value="greige">只看購胚</option></select>
   </div>
   <div class="filter-group">
     <span class="filter-group-label">提醒</span>
@@ -954,18 +971,19 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         <button type="button" class="btn-log" onclick="applyYarnPaste()">自動填入</button>
       </div>
 
+      <div class="cs-src">類型 <span class="seg" id="y-kind-seg"><button type="button" data-k="yarn" onclick="setYarnKind('yarn')">紗線</button><button type="button" data-k="greige" onclick="setYarnKind('greige')">胚布</button></span></div>
       <div class="mf-sec">基本資訊 <span class="mf-hint">＊為必填，其他可之後再補</span></div>
       <div class="mf-grid ybasic-grid">
-        <div class="field"><label>紗廠 *</label><input id="y-supplier" type="text" list="yarn-supplier-datalist" placeholder="可從清單選或直接輸入" oninput="clearYarnErr('supplier')"><datalist id="yarn-supplier-datalist"></datalist><div class="field-err" id="y-err-supplier" style="display:none">請填寫紗廠</div></div>
+        <div class="field"><label id="y-supplier-lab">紗廠 *</label><input id="y-supplier" type="text" list="yarn-supplier-datalist" placeholder="可從清單選或直接輸入" oninput="clearYarnErr('supplier')"><datalist id="yarn-supplier-datalist"></datalist><div class="field-err" id="y-err-supplier" style="display:none">請填寫紗廠</div></div>
         <div class="field"><label>報價（TWD/kg）</label><input id="y-price" type="number" step="any" min="0" inputmode="decimal" placeholder="例：168" oninput="updateYarnValidityHint()"><div class="field-hint" id="y-valid-hint">有填報價時，系統自動記錄報價日期，有效期 3 個月</div></div>
       </div>
 
-      <div class="field"><label>紗線規格 *</label>
+      <div class="field"><label id="y-spec-lab">紗線規格 *</label>
         <div id="y-spec-builder">
           <div class="yspec-grid">
             <div><span class="yspec-lab">材質</span><input id="ys-mat" list="ys-mat-list" placeholder="T" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">丹尼／支數</span><input id="ys-den" type="text" placeholder="75 或 40S" oninput="composeYarnSpec()"></div>
-            <div><span class="yspec-lab">孔數</span><input id="ys-fil" type="text" inputmode="numeric" placeholder="48" oninput="composeYarnSpec()"></div>
+            <div><span class="yspec-lab">條數</span><input id="ys-fil" type="text" inputmode="numeric" placeholder="48" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">光澤</span><input id="ys-lus" list="ys-lus-list" placeholder="SD" oninput="composeYarnSpec()"></div>
             <div><span class="yspec-lab">加工</span><input id="ys-proc" list="ys-proc-list" placeholder="DTY" oninput="composeYarnSpec()"></div>
             <div class="yspec-rec"><label><input type="checkbox" id="ys-rec" onchange="composeYarnSpec()"> 回收 REC</label></div>
@@ -978,7 +996,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
           <input id="y-spec" type="text" placeholder="例：T 75/48 SD HOY REC" oninput="clearYarnErr('spec')">
           <button type="button" class="link-btn" id="y-spec-mode-btn" onclick="toggleYarnSpecMode()">改為手動輸入</button>
         </div>
-        <div class="field-hint" id="y-spec-hint">由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收</div>
+        <div class="field-hint" id="y-spec-hint">由上方欄位自動組成，格式：材質 丹尼數/條數 光澤 加工 回收</div>
         <div class="field-err" id="y-err-spec" style="display:none">請填寫紗線規格（至少材質＋丹尼／支數）</div>
       </div>
 
@@ -1024,14 +1042,16 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         <div class="field"><label for="cs-weight">碼重（g/Y）</label><input id="cs-weight" type="number" min="0" step="any" inputmode="decimal" onblur="if(this.value==='')recalcCostModal()" placeholder="自動換算" title="圓碼 × (幅寬 + 2 吋) 換算成每碼克重，可手動修正" oninput="costWeightManual=this.value!=='';recalcCostModal()"><div class="field-hint" id="cs-weight-hint"></div></div>
       </div>
 
-      <div class="mf-sec">紗線 <span class="mf-hint">輸入廠牌或紗規，從紗線庫選用；沒有的可直接新增。紗價為 NT/kg</span></div>
+      <div class="cs-src">胚布來源 <span class="seg" id="cs-source"><button type="button" data-k="knit" onclick="setCostSource('knit')">自織</button><button type="button" data-k="greige" onclick="setCostSource('greige')">購胚</button></span></div>
+      <div class="mf-sec"><span id="cs-yarn-title">紗線</span> <span class="mf-hint" id="cs-yarn-sub"></span></div>
       <div id="cs-yarns"></div>
       <div class="cs-yarn-foot"><button type="button" class="link-btn" id="cs-add-yarn" onclick="addCostRow()"><i class="ti ti-plus"></i> 加一支紗</button><span class="yarn-total" id="cs-yarn-total"></span></div>
+      <div class="cs-moqsum" id="cs-moqsum"></div>
 
       <div class="mf-sec">工繳與損耗 <span class="mf-hint">沒有就填 0；留空會標示為缺資料</span></div>
       <div class="mf-grid c4 cs-half">
-        <div class="field"><label for="cs-knitloss">織損 %</label><input id="cs-knitloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：3" oninput="recalcCostModal()"></div>
-        <div class="field"><label for="cs-knitfee">織工（NT/kg）</label><input id="cs-knitfee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：95" oninput="recalcCostModal()"></div>
+        <div class="field cs-knit-only"><label for="cs-knitloss">織損 %</label><input id="cs-knitloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：3" oninput="recalcCostModal()"></div>
+        <div class="field cs-knit-only"><label for="cs-knitfee">織工（NT/kg）</label><input id="cs-knitfee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：95" oninput="recalcCostModal()"></div>
         <div class="field"><label for="cs-dyeloss">染損 %</label><input id="cs-dyeloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8" oninput="recalcCostModal()"></div>
         <div class="field"><label for="cs-dyefee">染工（NT/kg）</label><input id="cs-dyefee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：165" oninput="recalcCostModal()"></div>
       </div>
@@ -1069,7 +1089,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       </div>
       <div class="mf-sec">成本與報價 <span class="mf-hint">紫底為自動計算</span></div>
       <div class="mf-grid c4 cs-half" id="cs-costs">
-        <div class="field"><div class="cs-lab" id="cs-o-yarn-l">紗線成本（NT$/kg）</div><div class="cs-out" id="cs-o-yarn" aria-labelledby="cs-o-yarn-l">—</div></div>
+        <div class="field cs-knit-only"><div class="cs-lab" id="cs-o-yarn-l">紗線成本（NT$/kg）</div><div class="cs-out" id="cs-o-yarn" aria-labelledby="cs-o-yarn-l">—</div></div>
         <div class="field"><div class="cs-lab" id="cs-o-greige-l">胚布成本（NT$/kg）</div><div class="cs-out" id="cs-o-greige" aria-labelledby="cs-o-greige-l">—</div></div>
         <div class="field"><div class="cs-lab" id="cs-o-kg-l">成品成本（NT$/kg）</div><div class="cs-out" id="cs-o-kg" aria-labelledby="cs-o-kg-l">—</div></div>
         <div class="field"><div class="cs-lab" id="cs-o-yard-l">成品成本（NT$/碼）</div><div class="cs-out" id="cs-o-yard" aria-labelledby="cs-o-yard-l">—</div></div>
@@ -1079,7 +1099,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
         <div class="field"><div class="cs-lab" id="cs-o-margin-l">利潤</div><div class="cs-out" id="cs-o-margin" aria-labelledby="cs-o-margin-l">—</div></div>
       </div>
       <div class="field-hint cs-fxnote" id="cs-fx-hint"></div>
-      <datalist id="cost-brand-datalist"></datalist><datalist id="cost-supplier-datalist"></datalist>
+      <datalist id="cost-brand-datalist"></datalist><datalist id="cost-supplier-datalist"></datalist><datalist id="cost-greige-datalist"></datalist>
       <datalist id="cost-knitter-datalist"></datalist><datalist id="cost-dyehouse-datalist"></datalist><datalist id="cost-finhouse-datalist"></datalist>
     </div>
     <div class="modal-btns modal-foot cs-foot">
@@ -1495,7 +1515,7 @@ function unlinkYarnRow(i){yarnRowIds[i]='';paintYarnRowLink(i);}
 function onYarnRowEdited(i){if(yarnRowIds[i]){yarnRowIds[i]='';paintYarnRowLink(i);}}
 function buildYarnLibraryPicker(){
   const sel=document.getElementById('f-yarn-lib');if(!sel)return;
-  const list=(typeof yarnList!=='undefined'?yarnList:[]).filter(y=>y.status!=='暫不考慮').slice().sort((a,b)=>(a.supplier||'').localeCompare(b.supplier||'','zh-Hant')||(a.spec||'').localeCompare(b.spec||''));
+  const list=(typeof yarnList!=='undefined'?yarnList:[]).filter(y=>y.status!=='暫不考慮'&&!isGreigeItem(y)).slice().sort((a,b)=>(a.supplier||'').localeCompare(b.supplier||'','zh-Hant')||(a.spec||'').localeCompare(b.spec||''));
   sel.innerHTML='<option value="">'+(list.length?'從紗線庫加入一支紗…':'紗線庫目前沒有紗線')+'</option>'+list.map(y=>`<option value="${y.id}">${escHtml((y.supplier||'—')+'｜'+(y.spec||'')+(y.name?'（'+y.name+'）':''))}</option>`).join('');
   sel.value='';
 }
@@ -1513,7 +1533,7 @@ function addYarnFromLibrary(sel){
 function setYarnEditor(rows,note){
   buildYarnEditor();
   const brands=new Set(YARN_BRANDS);customers.forEach(c=>(c.yarnRows||[]).forEach(r=>{if(r.brand)brands.add(r.brand);}));
-  if(typeof yarnList!=='undefined')yarnList.forEach(y=>{if(y.supplier)brands.add(y.supplier);});
+  if(typeof yarnList!=='undefined')yarnList.forEach(y=>{if(y.supplier&&!isGreigeItem(y))brands.add(y.supplier);});
   const dl=document.getElementById('yarn-brand-datalist');if(dl)dl.innerHTML=[...brands].sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(b=>`<option value="${escHtml(b)}">`).join('');
   for(let i=0;i<YARN_ROW_MAX;i++){
     const r=(rows||[])[i]||{};
@@ -2753,6 +2773,7 @@ const activeYarnStatuses=new Set(YARN_DEFAULT_STATUSES),activeYarnFuncs=new Set(
 try{const g=localStorage.getItem('dt_yarnGroupBy');if(['none','supplier','status'].includes(g))yarnGroupBy=g;}catch(e){}
 
 function normalizeYarnItem(y){return {...y,spec:spandexText(y.spec),functions:Array.isArray(y.functions)?y.functions:[],logs:y.logs||[],status:YARN_STATUSES.includes(y.status)?y.status:(YARN_OLD_STATUS_MAP[y.status]||'評估中')};}
+const isGreigeItem=y=>!!y&&y.kind==='greige';
 function canEditYarn(y){return !!currentUserEmail&&canWrite('yarn')&&(ADMIN_EMAILS.includes(currentUserEmail)||y.createdBy===currentUserEmail);}
 function yarnFuncOptions(){const s=new Set(YARN_DEFAULT_FUNCS);yarnList.forEach(y=>y.functions.forEach(f=>f&&s.add(f)));return [...s];}
 function yarnPriceText(y){if(y.price===''||y.price==null)return '';return `TWD ${y.price}/kg`;}
@@ -2783,7 +2804,7 @@ function yarnPriceHistory(y){
   // 新到舊：先比報價日期，再比輸入時間，同一天則以後加入的為新
   return h.map((e,i)=>({...e,validUntil:addMonths(e.date,YARN_PRICE_VALID_MONTHS),_i:i})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.at||'').localeCompare(String(a.at||''))||b._i-a._i);
 }
-/* ── 紗線規格：材質 丹尼數/孔數 光澤 加工 REC ── */
+/* ── 紗線規格：材質 丹尼數/條數 光澤 加工 REC ── */
 // 彈性紗一律寫 Spandex：EL、OP、SP、Elastane 等寫法自動轉換；Lycra／Roica 為商品名，規格同樣寫 Spandex
 const YARN_ELASTANE=['spandex','elastane','el','op','sp','lycra','roica'];
 const SPX_WORDS='Spandex|Elastane|EL|OP|SP|彈性纖維|彈性紗|氨綸',SPX_BRANDS='Lycra|Roica';
@@ -2833,7 +2854,7 @@ function parseYarnFree(raw){
   if(pm){out.price=pm[1]||pm[2];t=t.replace(pm[0],' ');}
   const sm=findSpecInText(t);let eb='';
   if(sm){out.parts=parseSpecToParts(sm);out.spec=canonSpec(sm);eb=elastaneBrand(sm);t=t.replace(sm,' ');}
-  const sups=[...new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier).filter(Boolean)])].sort((a,b)=>b.length-a.length);
+  const sups=[...new Set([...YARN_BRANDS,...yarnList.filter(y=>!isGreigeItem(y)).map(y=>y.supplier).filter(Boolean)])].sort((a,b)=>b.length-a.length);
   const low=t.toLowerCase(),sup=sups.find(x=>low.includes(x.toLowerCase()));
   if(sup){out.supplier=sup;const i=low.indexOf(sup.toLowerCase());t=t.slice(0,i)+' '+t.slice(i+sup.length);}
   else if(eb&&sups.includes(eb))out.supplier=eb;
@@ -2856,7 +2877,7 @@ function suggestedDevItems(y){
   }));
   return out;
 }
-function isYarnIdea(y){return y.status!=='暫不考慮'&&linkedDevItems(y.id).length===0&&!isCostYarn(y);}
+function isYarnIdea(y){return !isGreigeItem(y)&&y.status!=='暫不考慮'&&linkedDevItems(y.id).length===0&&!isCostYarn(y);}
 function isYarnNextOverdue(y){return y.status!=='暫不考慮'&&!!y.nextDate&&y.nextDate<TODAY;}
 function isYarnStalled(y){if(y.status==='暫不考慮'||y.status==='已用於開發')return false;const ds=daysSince(y.updatedAt);return ds!==null&&ds>=YARN_STALLED_DAYS;}
 
@@ -2890,6 +2911,7 @@ function setAllYarnGroups(open){yarnGroupKeys.forEach(k=>{const id=yarnGroupBy+'
 function filteredYarns(){
   const q=(document.getElementById('yarn-search')||{value:''}).value.toLowerCase().trim();const terms=q?q.split(/\s+/):[];
   const sup=(document.getElementById('yarn-supplier-filter')||{value:''}).value;
+  const kind=(document.getElementById('yarn-kind-filter')||{value:''}).value;
   const list=yarnList.filter(y=>{
     if(activeYarnStatuses.size&&!activeYarnStatuses.has(y.status))return false;
     if(activeYarnFuncs.size&&![...activeYarnFuncs].some(f=>y.functions.includes(f)))return false;
@@ -2899,7 +2921,8 @@ function filteredYarns(){
     if(activeYarnFlags.has('nextOverdue')&&!isYarnNextOverdue(y))return false;
     if(activeYarnFlags.has('stalled')&&!isYarnStalled(y))return false;
     if(sup&&String(y.supplier||'').trim()!==sup)return false;
-    if(terms.length){const hay=[y.supplier,y.name,y.spec,y.functions.join(' '),y.note,y.nextStep,y.moq,y.lead].join(' ').toLowerCase();if(!terms.every(t=>hay.includes(t)))return false;}
+    if(kind&&(kind==='greige')!==isGreigeItem(y))return false;
+    if(terms.length){const hay=[isGreigeItem(y)?'胚布 購胚':'',y.supplier,y.name,y.spec,y.functions.join(' '),y.note,y.nextStep,y.moq,y.lead].join(' ').toLowerCase();if(!terms.every(t=>hay.includes(t)))return false;}
     return true;
   });
   list.sort((a,b)=>{
@@ -2920,13 +2943,13 @@ function yarnCardHTML(y){
   const nextHTML=(y.nextStep||y.nextDate)?`<div class="print-next${nextOver?' overdue':''}">${nextOver?'<i class="ti ti-alert-triangle" style="font-size:12px;vertical-align:-1px"></i> ':''}下一步：${escHtml(y.nextStep||'—')}${y.nextDate?`（${y.nextDate.slice(5)}）`:''}</div>`:'';
   const latest=y.logs.length?y.logs[0]:null;
   const lockIcon=editable?'':'<i class="ti ti-lock" style="font-size:13px;color:var(--color-text-tertiary);margin-left:4px" title="唯讀"></i>';
-  return `<div class="customer-card${nextOver?' next-overdue':''}" id="ycard-${y.id}"><div class="card-header" onclick="toggleYarnCard('${y.id}')"><div class="avatar" style="background:${abg};color:${atxt}">${escHtml((y.supplier||'—').slice(0,2))}</div><div class="card-meta"><div class="card-name">${escHtml(y.spec||'—')}</div><div class="card-company">${sub}</div>${funcs}${nextHTML}${latest?`<div class="card-log-preview"><i class="ti ti-message" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>${latest.date} ${escHtml(latest.text)}</div>`:''}</div><div class="card-right"><div class="card-badges"><span class="badge" style="background:${sc.bg};color:${sc.fg}">${y.status}</span>${linked?`<span class="link-badge">用於 ${linked} 個開發</span>`:(idea?'<span class="idea-badge">想法池</span>':'')}${stalled?`<span class="flag-badge">停滯 ${daysSince(y.updatedAt)} 天</span>`:''}</div><span class="card-last">${y.updatedAt?'更新 '+y.updatedAt:''}</span></div>${lockIcon}<i class="ti ti-chevron-${isOpen?'up':'down'}" style="font-size:16px;color:var(--color-text-tertiary);margin-left:4px"></i></div><div class="card-body${isOpen?' open':''}" id="ybody-${y.id}">${isOpen?yarnBodyHTML(y):''}</div></div>`;
+  return `<div class="customer-card${nextOver?' next-overdue':''}" id="ycard-${y.id}"><div class="card-header" onclick="toggleYarnCard('${y.id}')"><div class="avatar" style="background:${abg};color:${atxt}">${escHtml((y.supplier||'—').slice(0,2))}</div><div class="card-meta"><div class="card-name">${escHtml(y.spec||'—')}${isGreigeItem(y)?' <span class="kind-tag">胚布</span>':''}</div><div class="card-company">${sub}</div>${funcs}${nextHTML}${latest?`<div class="card-log-preview"><i class="ti ti-message" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>${latest.date} ${escHtml(latest.text)}</div>`:''}</div><div class="card-right"><div class="card-badges"><span class="badge" style="background:${sc.bg};color:${sc.fg}">${y.status}</span>${linked?`<span class="link-badge">用於 ${linked} 個開發</span>`:(idea?'<span class="idea-badge">想法池</span>':'')}${stalled?`<span class="flag-badge">停滯 ${daysSince(y.updatedAt)} 天</span>`:''}</div><span class="card-last">${y.updatedAt?'更新 '+y.updatedAt:''}</span></div>${lockIcon}<i class="ti ti-chevron-${isOpen?'up':'down'}" style="font-size:16px;color:var(--color-text-tertiary);margin-left:4px"></i></div><div class="card-body${isOpen?' open':''}" id="ybody-${y.id}">${isOpen?yarnBodyHTML(y):''}</div></div>`;
 }
 function devItemLine(c,extra){return `<div class="linked-item"><div class="li-main"><a onclick="jumpToDevItem('${c.id}')">${escHtml(c.article||'(無 Article#)')}</a> <span class="li-sub">${escHtml(c.brand||'')}${c.family?' · '+escHtml(c.family):''} · ${escHtml(c.status||'')}</span></div>${extra||''}</div>`;}
 function yarnBodyHTML(y){
   const editable=canEditYarn(y),canLog=canWrite('yarn'),canCreate=canWrite('yarn');
   const link=y.link&&/^https?:\/\//i.test(y.link)?`<a href="${escHtml(y.link)}" target="_blank" rel="noopener">開啟</a>`:escHtml(y.link||'');
-  const info=[['紗廠',y.supplier],['紗線規格',y.spec],['紗名／型號',y.name],['最新報價',yarnPriceText(y)?yarnPriceText(y)+(y.priceDate?'（'+y.priceDate+' 報價，有效至 '+yarnValidUntil(y)+'）':''):''],['MOQ',y.moq?(/kg$/i.test(String(y.moq).trim())?y.moq:y.moq+' kg'):''],['大貨交期',y.lead],['建立者',displayName(y.createdBy)]].filter(([,v])=>v&&String(v).trim()).map(([k,v])=>`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`).join('')+(link?`<div class="info-item">規格書：<strong>${link}</strong></div>`:'');
+  const info=[[isGreigeItem(y)?'胚布廠商':'紗廠',y.supplier],[isGreigeItem(y)?'胚布規格':'紗線規格',y.spec],['紗名／型號',y.name],['最新報價',yarnPriceText(y)?yarnPriceText(y)+(y.priceDate?'（'+y.priceDate+' 報價，有效至 '+yarnValidUntil(y)+'）':''):''],['MOQ',moqText(y.moq)],['大貨交期',leadText(y.lead)],['建立者',displayName(y.createdBy)]].filter(([,v])=>v&&String(v).trim()).map(([k,v])=>`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`).join('')+(link?`<div class="info-item">規格書：<strong>${link}</strong></div>`:'');
   const note=y.note?`<div class="info-item-block">用途／想法：<strong>${escHtml(y.note).replace(/\n/g,'<br>')}</strong></div>`:'';
   const hist=yarnPriceHistory(y);
   const histRows=hist.map((e,i)=>{const prev=hist[i+1];const diff=prev&&Number(prev.price)?Number(e.price)-Number(prev.price):0;const trend=diff>0?`<span class="trend-up">▲ ${Math.round(diff*100)/100}</span>`:(diff<0?`<span class="trend-down">▼ ${Math.round(-diff*100)/100}</span>`:'');const exp=e.validUntil&&e.validUntil<TODAY;return `<tr><td>${escHtml(e.date||'—')}</td><td class="num${exp?' price-exp':''}">${escHtml(e.price)}</td><td>${trend}</td><td>${e.validUntil?escHtml(e.validUntil)+(i===0?' '+yarnValidityBadge(y):''):'—'}</td><td>${escHtml([e.src,e.ref].filter(Boolean).join(' ')||'—')}</td><td>${escHtml(e.by?displayName(e.by):'—')}</td></tr>`;}).join('');
@@ -2937,7 +2960,7 @@ function yarnBodyHTML(y){
   const linkedHTML=linked.length?`<div class="linked-list">${linked.map(({c})=>devItemLine(c)).join('')}</div>`:'<div style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:8px">還沒有開發項目使用這支紗</div>';
   const sugg=suggestedDevItems(y);
   const suggHTML=sugg.length?`<div class="section-label">可能相關的開發項目 <span class="mf-hint">紗廠＋紗規相符，尚未連結</span></div><div class="linked-list">${sugg.map(({c,i})=>devItemLine(c,canEdit(c)?`<button class="btn-log" onclick="bindYarnToDev('${y.id}','${c.id}',${i})">連結</button>`:'<span class="li-sub">需建立者連結</span>')).join('')}</div>`:'';
-  const createBtn=canWrite('dev')&&y.status!=='暫不考慮'?`<button class="btn-edit-c" onclick="createDevFromYarn('${y.id}')"><i class="ti ti-plus"></i> 用這支紗建立開發項目</button>`:'';
+  const createBtn=!isGreigeItem(y)&&canWrite('dev')&&y.status!=='暫不考慮'?`<button class="btn-edit-c" onclick="createDevFromYarn('${y.id}')"><i class="ti ti-plus"></i> 用這支紗建立開發項目</button>`:'';
   const logsExpanded=expandedYarnLogIds.has(y.id),logs=logsExpanded?y.logs:y.logs.slice(0,LOG_PREVIEW_COUNT);
   const logsHTML=logs.map(l=>`<div class="log-entry"><div class="log-view" id="log-view-${l.id}"><span class="log-date-badge"><span>${l.date}</span></span><span class="log-text-display">${escHtml(l.text).replace(/\n/g,'<br>')}</span>${canLog?`<div class="log-actions"><button class="log-icon-btn" onclick="startEditLog('${y.id}','${l.id}')"><i class="ti ti-pencil"></i></button><button class="log-icon-btn del" onclick="deleteYarnLog('${y.id}','${l.id}')"><i class="ti ti-trash"></i></button></div>`:''}</div><div class="log-edit-form" id="log-form-${l.id}"><textarea class="log-edit-textarea" id="log-edit-text-${l.id}" rows="3">${escHtml(l.text)}</textarea><div class="log-edit-row"><input class="log-edit-date" type="date" id="log-edit-date-${l.id}" value="${l.date}"><button class="btn-save-log" onclick="saveYarnLogEdit('${y.id}','${l.id}')">儲存</button><button class="btn-cancel-log" onclick="cancelEditLog('${l.id}')">取消</button></div></div></div>`).join('');
   const logsToggle=y.logs.length>LOG_PREVIEW_COUNT?`<button class="btn-log-toggle" onclick="toggleYarnLogsExpand('${y.id}')">${logsExpanded?'收合紀錄':'展開全部 '+y.logs.length+' 筆紀錄'}</button>`:'';
@@ -2991,7 +3014,7 @@ function yarnRowHTML(y,cols){
   const price=yarnPriceText(y)?`<span class="${v.state==='exp'?'price-exp':''}">${escHtml(y.price)}</span>`:'<span class="ysub">—</span>';
   const nCost=canViewCost(currentUserEmail)?costSheetsUsingYarn(y.id).length:0;
   const tags=[nCost?`<span class="link-badge">成本表 ${nCost}</span>`:'',linked?`<span class="link-badge">用於 ${linked}</span>`:(isYarnIdea(y)?'<span class="idea-badge">想法池</span>':''),isYarnNextOverdue(y)?'<span class="flag-badge">下一步逾期</span>':''].filter(Boolean).join(' ');
-  return `<tr class="yrow${open?' open':''}" id="yrow-${y.id}" onclick="toggleYarnCard('${y.id}')"><td>${escHtml(y.supplier||'—')}</td><td><div class="spec-cell">${escHtml(y.spec||'—')}</div>${y.name?`<div class="ysub">${escHtml(y.name)}</div>`:''}</td><td>${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</td><td class="num">${price}</td><td>${v.state==='none'?'<span class="ysub">—</span>':`${escHtml(v.until)}<br>${yarnValidityBadge(y)}`}</td><td><span class="badge" style="background:${sc.bg};color:${sc.fg}">${y.status}</span>${tags?'<div style="margin-top:4px">'+tags+'</div>':''}</td><td class="ysub" style="white-space:nowrap">${escHtml(y.updatedAt||'')}</td></tr>${open?`<tr class="ydetail"><td colspan="${cols}"><div class="ydetail-body" id="ybody-${y.id}">${yarnBodyHTML(y)}</div></td></tr>`:''}`;
+  return `<tr class="yrow${open?' open':''}" id="yrow-${y.id}" onclick="toggleYarnCard('${y.id}')"><td>${escHtml(y.supplier||'—')}</td><td><div class="spec-cell">${escHtml(y.spec||'—')}${isGreigeItem(y)?' <span class="kind-tag">胚布</span>':''}</div>${y.name?`<div class="ysub">${escHtml(y.name)}</div>`:''}${y.moq||y.lead?`<div class="ysub">${[y.moq?'MOQ '+escHtml(moqText(y.moq)):'',y.lead?'交期 '+escHtml(leadText(y.lead)):''].filter(Boolean).join(' · ')}</div>`:''}</td><td>${y.functions.map(f=>`<span class="func-tag">${escHtml(f)}</span>`).join('')}</td><td class="num">${price}</td><td>${v.state==='none'?'<span class="ysub">—</span>':`${escHtml(v.until)}<br>${yarnValidityBadge(y)}`}</td><td><span class="badge" style="background:${sc.bg};color:${sc.fg}">${y.status}</span>${tags?'<div style="margin-top:4px">'+tags+'</div>':''}</td><td class="ysub" style="white-space:nowrap">${escHtml(y.updatedAt||'')}</td></tr>${open?`<tr class="ydetail"><td colspan="${cols}"><div class="ydetail-body" id="ybody-${y.id}">${yarnBodyHTML(y)}</div></td></tr>`:''}`;
 }
 function yarnTableHTML(list,forceOpen){
   const cols=7;
@@ -3095,7 +3118,7 @@ function setYarnSpecMode(manual){
   document.getElementById('y-spec-builder').style.display=manual?'none':'';
   document.getElementById('y-spec').readOnly=!manual;
   document.getElementById('y-spec-mode-btn').textContent=manual?'改用欄位組合':'改為手動輸入';
-  document.getElementById('y-spec-hint').textContent=manual?'特殊紗可自由輸入，建議仍依「材質 丹尼數/孔數 光澤 加工 回收」順序':'由上方欄位自動組成，格式：材質 丹尼數/孔數 光澤 加工 回收；彈性紗一律寫 Spandex';
+  document.getElementById('y-spec-hint').textContent=manual?'特殊紗可自由輸入，建議仍依「材質 丹尼數/條數 光澤 加工 回收」順序':'由上方欄位自動組成，格式：材質 丹尼數/條數 光澤 加工 回收；彈性紗一律寫 Spandex';
 }
 function toggleYarnSpecMode(){
   if(yarnSpecManual){
@@ -3105,6 +3128,16 @@ function toggleYarnSpecMode(){
   }else setYarnSpecMode(true);
 }
 function setYarnMore(open){document.getElementById('y-more').style.display=open?'':'none';const t=document.getElementById('y-more-toggle');t.querySelector('.ti').className='ti ti-chevron-'+(open?'up':'down');t.querySelector('span').textContent=open?'收合更多欄位':'更多欄位（紗名、MOQ、交期、狀態、下一步、備註…）';}
+let yarnModalKind='yarn';
+function setYarnKind(k){
+  yarnModalKind=k;const g=k==='greige',el=id=>document.getElementById(id);
+  document.querySelectorAll('#y-kind-seg button').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k);});
+  el('y-supplier-lab').textContent=g?'胚布廠商 *':'紗廠 *';el('y-spec-lab').textContent=g?'胚布規格／胚號 *':'紗線規格 *';
+  if(g){setYarnSpecMode(true);setYarnMore(true);}else if(yarnSpecManual&&(!el('y-spec').value.trim()||parseSpecToParts(el('y-spec').value))){const p=parseSpecToParts(el('y-spec').value);fillSpecParts(p||{});setYarnSpecMode(false);}
+  el('y-spec-mode-btn').style.display=g?'none':'';if(g)el('y-spec-hint').textContent='例：T 75/72 SD DTY REC 單面布，或胚布廠的胚號';
+  el('y-spec').placeholder=g?'例：T 75/72 SD DTY REC 單面布':'例：T 75/48 SD HOY REC';
+  el('y-err-supplier').textContent=g?'請填寫胚布廠商':'請填寫紗廠';el('y-err-spec').textContent=g?'請填寫胚布規格或胚號':'請填寫紗線規格（至少材質＋丹尼／支數）';
+}
 function toggleYarnMore(){setYarnMore(document.getElementById('y-more').style.display==='none');}
 function clearYarnErr(k){const e=document.getElementById('y-err-'+k);if(e)e.style.display='none';}
 function yarnPriceDateEditable(){return ADMIN_EMAILS.includes(currentUserEmail);}
@@ -3151,17 +3184,18 @@ function openYarnModal(id=null,copyFrom=null){
   const specNow=document.getElementById('y-spec').value;const parts=parseSpecToParts(specNow);
   if(parts||!specNow.trim()){fillSpecParts(parts||{});setYarnSpecMode(false);if(parts)composeYarnSpec();}
   else{fillSpecParts({});setYarnSpecMode(true);}
+  setYarnKind(isGreigeItem(src)?'greige':'yarn');
   const pd=document.getElementById('y-pricedate');const adm=yarnPriceDateEditable();pd.disabled=!adm;
   document.getElementById('y-pricedate-lock').textContent=adm?'（管理員可更正；有效期仍固定 3 個月）':'（系統自動記錄，不能修改）';
   yarnModalFuncs=src?[...(src.functions||[])]:[];
   document.getElementById('y-func-new').value='';
   renderYarnFuncChips();renderModalChips(['y-status']);
-  setYarnMore(!!(src&&(src.name||src.moq||src.lead||src.link||src.nextStep||src.nextDate||src.note||(id&&src.status!=='評估中'))));
+  setYarnMore(!!(src&&(src.name||src.moq||src.lead||src.link||src.nextStep||src.nextDate||src.note||(id&&src.status!=='評估中')))||yarnModalKind==='greige');
   updateYarnValidityHint();
-  document.getElementById('yarn-modal-title').textContent=id?'編輯紗線':(copyFrom?'新增紗線（已複製紗廠、功能等，請填規格）':'新增紗線');
+  document.getElementById('yarn-modal-title').textContent=id?(isGreigeItem(src)?'編輯胚布':'編輯紗線'):(copyFrom?'新增紗線（已複製紗廠、功能等，請填規格）':'新增紗線');
   const b=document.querySelector('#yarn-modal-bg .modal-body');if(b)b.scrollTop=0;
   document.getElementById('yarn-modal-bg').style.display='flex';
-  setTimeout(()=>document.getElementById(copyFrom?'ys-mat':'y-supplier').focus(),50);
+  setTimeout(()=>document.getElementById(copyFrom?(yarnModalKind==='greige'?'y-spec':'ys-mat'):'y-supplier').focus(),50);
 }
 function closeYarnModal(){document.getElementById('yarn-modal-bg').style.display='none';editingYarnId=null;}
 function duplicateYarn(id){const y=yarnList.find(x=>x.id===id);if(y)openYarnModal(null,y);}
@@ -3179,6 +3213,7 @@ function saveYarn(){
   if(editingYarnId&&(!existing||!canEditYarn(existing))){showToast('✗ 只有建立者可以編輯這筆資料');closeYarnModal();return;}
   const data={};YARN_MODAL_FIELDS.forEach(([f,k])=>{data[k]=document.getElementById(f).value.trim();});
   data.supplier=supplier;data.spec=spec;
+  if(yarnModalKind==='greige')data.kind='greige';else if(existing&&existing.kind)data.kind='yarn';
   const eb=elastaneBrand(' '+(yarnSpecManual?document.getElementById('y-spec').value:document.getElementById('ys-mat').value));
   if(eb&&normTxt(eb)!==normTxt(supplier)&&!data.name.toLowerCase().includes(eb.toLowerCase()))data.name=[eb,data.name].filter(Boolean).join(' ');
   data.functions=[...yarnModalFuncs];data.status=document.getElementById('y-status').value;data.updatedAt=TODAY;
@@ -3262,12 +3297,46 @@ function priceStateAt(price,date,ref){
   const left=dayDiff(ref||TODAY,until);
   return {k:left<0?'exp':(left<=YARN_EXPIRING_DAYS?'soon':'ok'),days:left,until};
 }
+// 購胚：yarnRows 只有一列（比例 100%、price＝胚價），織損／織工為 0，其餘公式與自織相同
+const isGreigeCost=s=>!!s&&s.fabricSource==='greige';
+/* ── MOQ 與交期：紗線庫為自由文字，這裡換算成 kg 與天 ── */
+function moqKg(v){
+  const s=String(v==null?'':v).replace(/,/g,''),m=s.match(/(\d+(?:\.\d+)?)\s*(公噸|噸|tons?|t(?![a-z])|lbs?|磅|kgs?|公斤)?/i);if(!m)return null;
+  if(!m[2]&&/碼|米|yds?|yards?|\d\s*[ym](?![a-z])/i.test(s))return null;
+  const n=parseFloat(m[1])*(/^(公噸|噸|t)/i.test(m[2]||'')?1000:(/^(lb|磅)/i.test(m[2]||'')?0.453592:1));return n>0?n:null;
+}
+function moqText(v){const s=String(v==null?'':v).trim();return /^[\d,]+(\.\d+)?(\s*kg)?$/i.test(s)?cNum(s.replace(/,/g,'')).toLocaleString('en-US')+' kg':s;}
+function leadDays(v){
+  const s=String(v==null?'':v),n=s.match(/\d+(?:\.\d+)?/g);if(!n)return null;
+  return Math.max(...n.map(Number))*(/週|周|星期|week|wk/i.test(s)?7:(/月|month/i.test(s)?30:1));
+}
+function leadText(v){const s=String(v==null?'':v).trim();return /^\d+(\s*[-~–]\s*\d+)?$/.test(s)?s+' 天':s;}
+const rowInfo=(r,k)=>{const v=String(r[k]==null?'':r[k]).trim();if(v)return v;const y=yarnById(r.yarnId);return y?String(y[k]||'').trim():'';};
+// 每碼成品需要的胚布或紗（kg，含織損、染損、工段損耗）；缺資料時回傳 null
+function inputPerYard(s){
+  if(!(cNum(s.weight)>0)||!cHas(s.dyeLoss)||(!isGreigeCost(s)&&!cHas(s.knitLoss)))return null;
+  return cNum(s.weight)/1000/['knitLoss','dyeLoss','p3Loss','p4Loss'].reduce((t,k)=>t*(1-cNum(s[k])/100),1);
+}
+// 用完這支紗（或胚布）的 MOQ 約需幾碼；同一支紗用在兩列時比例合計
+function moqYards(s,r){
+  const kg=moqKg(rowInfo(r,'moq')),per=inputPerYard(s);if(!kg||!per)return null;
+  const pct=(s.yarnRows||[]).filter(x=>x===r||(r.yarnId&&x.yarnId===r.yarnId)).reduce((t,x)=>t+cNum(x.pct),0);
+  return pct>0?kg/(per*pct/100):null;
+}
+const fmtYards=(y,meter)=>(Math.ceil((meter?y*YD_PER_M:y)/10-1e-9)*10).toLocaleString('en-US')+(meter?' 米':' 碼');
+function costMoqSummary(s){
+  let my=null,ld=null;const nm=r=>`${r.brand||''} ${r.spec||''}`.trim();
+  (s.yarnRows||[]).forEach(r=>{const y=moqYards(s,r),t=rowInfo(r,'lead'),d=leadDays(t);if(y&&(!my||y>my.y))my={y,n:nm(r)};if(d&&(!ld||d>ld.d))ld={d,t:leadText(t),n:nm(r)};});
+  const one=isGreigeCost(s)||(s.yarnRows||[]).length<2;
+  return [my?`用完 MOQ 約需 <strong>${fmtYards(my.y,s.basis==='meter')}</strong>${one?'':`（${escHtml(my.n)}）`}`:'',ld?`最長交期 <strong>${escHtml(ld.t)}</strong>${one?'':`（${escHtml(ld.n)}）`}`:''].filter(Boolean).join('　');
+}
 function costMissing(s){
   const m=[],rows=s.yarnRows||[];
   if(!(cNum(s.weight)>0)){const w=cNum(s.width)>0,r=cNum(s.roundYard)>0;if(!w)m.push('幅寬');if(!r)m.push('圓碼');if(w&&r)m.push('碼重');}
-  if(!rows.length||rows.some(r=>!cHas(r.price)))m.push('紗價');
-  if(!rows.length||rows.some(r=>!(cNum(r.pct)>0))||Math.abs(rows.reduce((t,r)=>t+cNum(r.pct),0)-100)>0.5)m.push('紗線比例');
-  [['knitLoss','織損'],['knitFee','織工'],['dyeLoss','染損'],['dyeFee','染工']].forEach(([k,l])=>{if(!cHas(s[k]))m.push(l);});
+  const gr=isGreigeCost(s);
+  if(!rows.length||rows.some(r=>!cHas(r.price)))m.push(gr?'胚價':'紗價');
+  if(!gr&&(!rows.length||rows.some(r=>!(cNum(r.pct)>0))||Math.abs(rows.reduce((t,r)=>t+cNum(r.pct),0)-100)>0.5))m.push('紗線比例');
+  [...(gr?[]:[['knitLoss','織損'],['knitFee','織工']]),['dyeLoss','染損'],['dyeFee','染工']].forEach(([k,l])=>{if(!cHas(s[k]))m.push(l);});
   if(!(cNum(s.fxRate)>0))m.push('匯率');
   return m;
 }
@@ -3291,6 +3360,7 @@ function roundCalc(c){const o={};Object.keys(c).forEach(k=>{o[k]=(c[k]==null||!i
 let costLoadError='',costLoaded=false;
 let costList=[],costRef=null,unsubscribeCost=null,editingCostId=null,openCostKey=null,openCostId=null,costRows=[],costRequoteOpen=false,costSaving=false,costMenu={i:-1,items:[],on:0};
 let costSort={key:'date',dir:-1};
+let costSource='knit',costStash={},costBackRef=null;
 // 報價日期＝建立當天、負責助理＝登入的人，由系統記錄；編輯舊報價時沿用原本的
 let costAuto={date:'',assistant:''},costWeightManual=false;
 const activeCostFlags=new Set();
@@ -3307,9 +3377,9 @@ function costSheetsUsingYarn(yid){return costList.filter(s=>s.yarnRows.some(r=>r
 function isCostYarn(y){return y.source==='cost'||costSheetsUsingYarn(y.id).length>0;}
 function yarnById(id){return id?yarnList.find(y=>y.id===id)||null:null;}
 // 依「廠牌＋紗規」（統一寫法後）找紗線庫裡的同一支紗；有重複時取報價日期最新的
-function findYarnMatch(brand,spec){
+function findYarnMatch(brand,spec,kind){
   const b=normTxt(brand),s=specKey(spec);if(!b||!s)return null;
-  return yarnList.filter(y=>normTxt(y.supplier)===b&&specKey(y.spec)===s).sort((a,c)=>String(c.priceDate||'').localeCompare(String(a.priceDate||'')))[0]||null;
+  return yarnList.filter(y=>isGreigeItem(y)===(kind==='greige')&&normTxt(y.supplier)===b&&specKey(y.spec)===s).sort((a,c)=>String(c.priceDate||'').localeCompare(String(a.priceDate||'')))[0]||null;
 }
 const libPriceNewer=(y,r)=>cHas(y.price)&&(cNum(y.price)!==cNum(r.price)||!cHas(r.price))&&String(y.priceDate||'')>=String(r.priceDate||'');
 function costFlagsOf(s){
@@ -3321,13 +3391,13 @@ function costFlagsOf(s){
   });
   return {missing:costMissing(s).length,expired,soon,changed,stale:s.yarnRows.filter(r=>r.stale).length};
 }
-function costYarnSummary(s){return s.yarnRows.map(r=>`${trimNum(r.pct)?trimNum(r.pct)+'% ':''}${r.brand||''} ${r.spec||''}`.trim()).join(' ／ ');}
+function costYarnSummary(s){return isGreigeCost(s)?'購胚 '+s.yarnRows.map(r=>`${r.brand||''} ${r.spec||''}`.trim()).join(''):s.yarnRows.map(r=>`${trimNum(r.pct)?trimNum(r.pct)+'% ':''}${r.brand||''} ${r.spec||''}`.trim()).join(' ／ ');}
 function costStatusHTML(s,latest=true){
-  const miss=costMissing(s),f=costFlagsOf(s),b=(c,t)=>`<span class="price-badge ${c}">${t}</span>`;let h='';
+  const miss=costMissing(s),f=costFlagsOf(s),gr=isGreigeCost(s),W=gr?'胚價':'紗價',N=n=>gr?'':` ${n} 支`,b=(c,t)=>`<span class="price-badge ${c}">${t}</span>`;let h='';
   if(miss.length)h+=b('soon','缺 '+(miss.length>2?miss.slice(0,2).join('、')+` 等 ${miss.length} 項`:miss.join('、')));
-  if(f.stale)h+=b('expired','沿用過期紗價');
-  if(latest){if(f.changed)h+=b('chg',`紗價已更新 ${f.changed} 支`);if(f.expired)h+=b('expired',`紗價已過期 ${f.expired} 支`);if(f.soon)h+=b('soon',`${f.soon} 支將到期`);}
-  return h||(latest?b('ok','紗價有效'):'');
+  if(f.stale)h+=b('expired','沿用過期'+W);
+  if(latest){if(f.changed)h+=b('chg',W+'已更新'+N(f.changed));if(f.expired)h+=b('expired',W+'已過期'+N(f.expired));if(f.soon)h+=b('soon',gr?'胚價將到期':`${f.soon} 支將到期`);}
+  return h||(latest?b('ok',W+'有效'):'');
 }
 
 /* ── 清單（表格）── */
@@ -3345,11 +3415,12 @@ const COST_SORTERS={article:s=>String(s.article||''),brand:s=>String(s.brand||''
 function setCostSort(k){if(costSort.key===k)costSort.dir=-costSort.dir;else costSort={key:k,dir:k==='date'?-1:1};renderCosts();}
 function filteredCostGroups(){
   const val=id=>(document.getElementById(id)||{value:''}).value;
-  const terms=val('cost-search').toLowerCase().trim().split(/\s+/).filter(Boolean),brand=val('cost-brand-filter'),asst=val('cost-assistant-filter');
+  const terms=val('cost-search').toLowerCase().trim().split(/\s+/).filter(Boolean),brand=val('cost-brand-filter'),asst=val('cost-assistant-filter'),source=val('cost-source-filter');
   const gs=costGroups(costList).filter(g=>{
     const s=g.items[0];
     if(brand&&normTxt(s.brand)!==normTxt(brand))return false;
     if(asst&&s.assistant!==asst)return false;
+    if(source&&(source==='greige')!==isGreigeCost(s))return false;
     if(activeCostFlags.size){const f=costFlagsOf(s);if(![...activeCostFlags].some(k=>f[k]>0))return false;}
     if(terms.length){const hay=g.items.map(x=>[x.article,x.fabricType,x.brand,x.season,x.promoComp,x.knitFactory,x.dyeFactory,x.finishFactory,x.note,displayName(x.assistant),costYarnSummary(x)].join(' ')).join(' ').toLowerCase();if(!terms.every(t=>hay.includes(t)))return false;}
     return true;
@@ -3368,7 +3439,7 @@ function costTableHTML(groups){
   const head=`<thead><tr>${th('article','布號')}${th('brand','品牌','c-hide')}${th('date','最近報價','c-hide')}${th('cost','成本 US/Y','num c-hide')}${th('quote','報價 US/Y','num')}${th('margin','利潤','num')}${th('assistant','助理','c-hide')}<th style="cursor:default">狀態</th></tr></thead>`;
   return `<div class="ytable-wrap"><table class="ytable ctable">${head}<tbody>${groups.map((g,i)=>{
     const s=g.items[0],open=openCostKey===g.key,x=costFigures(s),n=g.items.length;
-    return `<tr class="yrow${open?' open':''}" id="crow-${i}" tabindex="0" onclick="toggleCostRow(${i})" onkeydown="if(event.key==='Enter')toggleCostRow(${i})"><td><div class="spec-cell"><i class="ti ti-chevron-${open?'down':'right'}" style="font-size:13px;color:var(--color-text-tertiary)"></i> ${escHtml(s.article||'—')}</div><div class="ysub c-only">${escHtml(s.brand||'')}</div><div class="ysub">${[s.fabricType?escHtml(s.fabricType):'',n>1?`共 ${n} 次報價`:''].filter(Boolean).join(' · ')}</div></td><td class="c-hide">${escHtml(s.brand||'—')}</td><td class="c-hide" style="white-space:nowrap">${escHtml(s.quoteDate||'—')}</td><td class="num c-hide">${x.cost}</td><td class="num">${x.quote}${s.basis==='meter'&&cHas(s.quote)?`<div class="ysub">${fmtN(cNum(s.quote))}/M</div>`:''}</td><td class="num${x.neg?' cneg':''}">${x.margin}</td><td class="c-hide">${escHtml(displayName(s.assistant))}</td><td class="cwrap">${costStatusHTML(s)}</td></tr>${open?`<tr class="ydetail"><td colspan="8"><div id="cbody">${costBodyHTML(g)}</div></td></tr>`:''}`;
+    return `<tr class="yrow${open?' open':''}" id="crow-${i}" tabindex="0" onclick="toggleCostRow(${i})" onkeydown="if(event.key==='Enter')toggleCostRow(${i})"><td><div class="spec-cell"><i class="ti ti-chevron-${open?'down':'right'}" style="font-size:13px;color:var(--color-text-tertiary)"></i> ${escHtml(s.article||'—')}</div><div class="ysub c-only">${escHtml(s.brand||'')}</div><div class="ysub">${[isGreigeCost(s)?'<span class="kind-tag">購胚</span>':'',s.fabricType?escHtml(s.fabricType):'',n>1?`共 ${n} 次報價`:''].filter(Boolean).join(' · ')}</div></td><td class="c-hide">${escHtml(s.brand||'—')}</td><td class="c-hide" style="white-space:nowrap">${escHtml(s.quoteDate||'—')}</td><td class="num c-hide">${x.cost}</td><td class="num">${x.quote}${s.basis==='meter'&&cHas(s.quote)?`<div class="ysub">${fmtN(cNum(s.quote))}/M</div>`:''}</td><td class="num${x.neg?' cneg':''}">${x.margin}</td><td class="c-hide">${escHtml(displayName(s.assistant))}</td><td class="cwrap">${costStatusHTML(s)}</td></tr>${open?`<tr class="ydetail"><td colspan="8"><div id="cbody">${costBodyHTML(g)}</div></td></tr>`:''}`;
   }).join('')}</tbody></table></div>`;
 }
 function costYarnNowHTML(r){
@@ -3378,18 +3449,19 @@ function costYarnNowHTML(r){
   return yarnValidityBadge(y)||'<span class="ysub">未填報價日期</span>';
 }
 function costBodyHTML(g){
-  const s=g.items.find(x=>x.id===openCostId)||g.items[0],c=calcCost(s),miss=costMissing(s),bad=miss.length>0,F=(v,d)=>bad?'—':fmtN(v,d);
+  const s=g.items.find(x=>x.id===openCostId)||g.items[0],gr=isGreigeCost(s),c=calcCost(s),miss=costMissing(s),bad=miss.length>0,F=(v,d)=>bad?'—':fmtN(v,d);
   const hist=g.items.length>1?`<div class="section-label" style="margin-top:0">歷次報價</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th>報價日期</th><th class="num">成本 US/Y</th><th class="num">報價 US/Y</th><th class="num">利潤</th><th class="num">匯率</th><th>助理</th><th>狀態</th></tr></thead><tbody>${g.items.map((v,i)=>{const x=costFigures(v);return `<tr class="pick${v.id===s.id?' cur':''}" onclick="showCostQuote('${v.id}')"><td class="nw">${escHtml(v.quoteDate||'—')}</td><td class="num">${x.cost}</td><td class="num">${x.quote}</td><td class="num">${x.margin}</td><td class="num">${trimNum(v.fxRate)||'—'}</td><td>${escHtml(displayName(v.assistant))}</td><td>${costStatusHTML(v,i===0)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const dev=s.devItemId?customers.find(x=>x.id===s.devItemId):null;
   const item=(k,v)=>v!=null&&String(v).trim()?`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`:'';
-  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
-  const yarns=s.yarnRows.map(r=>`<tr><td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td><td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td></tr>`).join('');
+  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('胚布來源',gr?'購胚':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
+  const moqCell=r=>{const m=moqText(rowInfo(r,'moq')),l=leadText(rowInfo(r,'lead')),y=moqYards(s,r);return m||l?[m?escHtml(m)+(y?` <span class="ysub">約 ${fmtYards(y,s.basis==='meter')}</span>`:''):'',escHtml(l)].filter(Boolean).join('<br>'):'<span class="ysub">—</span>';},moqSum=costMoqSummary(s);
+  const yarns=s.yarnRows.map(r=>`<tr>${gr?'':`<td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td>`}<td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td><td>${moqCell(r)}</td></tr>`).join('');
   const st=(name,l,f,cum)=>`<tr><td>${name}</td><td class="num">${cHas(l)?trimNum(l)+'%':'—'}</td><td class="num">${cHas(f)?fmtN(cNum(f)):'—'}</td><td class="num">${F(cum)}</td></tr>`;
-  const stages=`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige)+st('染整',s.dyeLoss,s.dyeFee,c.afterDye)+(cHas(s.p3Loss)||cHas(s.p3Fee)?st('工段3',s.p3Loss,s.p3Fee,c.afterP3):'')+(cHas(s.p4Loss)||cHas(s.p4Fee)?st('工段4',s.p4Loss,s.p4Fee,c.costKg):'');
+  const stages=(gr?`<tr><td>購入胚布</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.greige)}</td></tr>`:`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige))+st('染整',s.dyeLoss,s.dyeFee,c.afterDye)+(cHas(s.p3Loss)||cHas(s.p3Fee)?st('工段3',s.p3Loss,s.p3Fee,c.afterP3):'')+(cHas(s.p4Loss)||cHas(s.p4Fee)?st('工段4',s.p4Loss,s.p4Fee,c.costKg):'');
   const sum=`<tr><td>成本</td><td class="num">${F(c.costKg)}</td><td class="num">${F(c.costY)}</td><td class="num">${F(c.costUsdY)}</td><td class="num">${F(c.costUsdM)}</td><td></td></tr><tr><td>報價</td><td></td><td></td><td class="num">${fmtN(c.quoteY)}</td><td class="num">${fmtN(c.quoteM)}</td><td class="num">${bad?'—':fmtPct(c.margin)}</td></tr>`;
-  const again=canWriteCost()?`<button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','requote')"><i class="ti ti-refresh"></i> 以最新紗價重新報價</button><button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','copy')"><i class="ti ti-copy"></i> 複製到其他布號</button>`:'';
+  const again=canWriteCost()?`<button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','requote')"><i class="ti ti-refresh"></i> 以最新${gr?'胚價':'紗價'}重新報價</button><button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','copy')"><i class="ti ti-copy"></i> 複製到其他布號</button>`:'';
   const own=canEditCost(s)?`<button class="btn-edit-c" onclick="openCostModal('${s.id}')"><i class="ti ti-edit"></i> 編輯</button><button class="btn-del-c" onclick="deleteCost('${s.id}')"><i class="ti ti-trash"></i> 刪除</button>`:'<span class="ysub"><i class="ti ti-lock"></i> 僅建立者與負責助理可編輯</span>';
-  return `${hist}${bad?`<div class="cost-warn-bar">缺 ${miss.join('、')}，補齊後才會顯示成本與利潤。</div>`:''}<div class="info-grid">${info}</div><div class="section-label">紗線</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th class="num">比例</th><th>廠牌</th><th>紗規</th><th class="num">紗價 NT/kg</th><th>紗價日期</th><th>紗線庫現況</th></tr></thead><tbody>${yarns}</tbody></table></div><div class="section-label">工段成本（NT/kg）</div><div class="cost-table-wrap"><table class="cost-table" style="max-width:520px"><thead><tr><th>工段</th><th class="num">損耗</th><th class="num">工繳</th><th class="num">累計成本</th></tr></thead><tbody>${stages}</tbody></table></div><div class="section-label">成本與報價</div><div class="cost-table-wrap"><table class="cost-table" style="max-width:640px"><thead><tr><th></th><th class="num">NT/KG</th><th class="num">NT/Y</th><th class="num">US/Y</th><th class="num">US/M</th><th class="num">利潤</th></tr></thead><tbody>${sum}</tbody></table></div><div class="card-footer">${again}${own}</div>`;
+  return `${hist}${bad?`<div class="cost-warn-bar">缺 ${miss.join('、')}，補齊後才會顯示成本與利潤。</div>`:''}<div class="info-grid">${info}</div><div class="section-label">${gr?'購入胚布':'紗線'}</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr>${gr?'<th>胚布廠商</th><th>胚布規格</th><th class="num">胚價 NT/kg</th><th>報價日期</th>':'<th class="num">比例</th><th>廠牌</th><th>紗規</th><th class="num">紗價 NT/kg</th><th>紗價日期</th>'}<th>紗線庫現況</th><th>MOQ／交期</th></tr></thead><tbody>${yarns}</tbody></table></div>${moqSum?`<div class="cs-moqsum" style="margin:0 0 12px">${moqSum}</div>`:''}<div class="section-label">工段成本（NT/kg）</div><div class="cost-table-wrap"><table class="cost-table" style="max-width:520px"><thead><tr><th>工段</th><th class="num">損耗</th><th class="num">工繳</th><th class="num">累計成本</th></tr></thead><tbody>${stages}</tbody></table></div><div class="section-label">成本與報價</div><div class="cost-table-wrap"><table class="cost-table" style="max-width:640px"><thead><tr><th></th><th class="num">NT/KG</th><th class="num">NT/Y</th><th class="num">US/Y</th><th class="num">US/M</th><th class="num">利潤</th></tr></thead><tbody>${sum}</tbody></table></div><div class="card-footer">${again}${own}</div>`;
 }
 function renderCostRequote(groups){
   const box=document.getElementById('cost-requote');if(!box)return;
@@ -3403,8 +3475,8 @@ function renderCostRequote(groups){
   const items=[...m.values()].sort((a,b)=>String(a.v.until).localeCompare(String(b.v.until)));
   if(!items.length){box.innerHTML='';return;}
   const nS=items.filter(o=>o.v.state==='soon').length,nE=items.length-nS;
-  const body=costRequoteOpen?`<div class="requote-body">${items.map(({y,v,sheets,who})=>`<div class="requote-row"><div><strong>${escHtml(y.supplier||'')}</strong> ${escHtml(y.spec||'')} ${yarnValidityBadge(y)||'<span class="price-badge soon">未填報價日期</span>'}<div class="requote-meta">TWD ${trimNum(y.price)}/kg · ${escHtml(y.priceDate||'—')} 報價 · 用於 ${escHtml([...sheets].join('、'))}${who.size?' · 負責 '+escHtml([...who].join('、')):''}</div></div>${canWriteCost()?`<div class="requote-act"><input type="number" min="0" step="any" inputmode="decimal" id="rq-${y.id}" placeholder="新紗價" aria-label="新紗價" onkeydown="if(event.key==='Enter')requoteYarn('${y.id}')"><button class="btn-log" onclick="requoteYarn('${y.id}')">更新</button><button class="link-btn" onclick="requoteYarn('${y.id}',true)">價格不變</button></div>`:''}</div>`).join('')}</div>`:'';
-  box.innerHTML=`<div class="requote-panel"><button type="button" class="requote-head" aria-expanded="${costRequoteOpen}" onclick="toggleCostRequote()"><i class="ti ti-chevron-${costRequoteOpen?'down':'right'}" style="color:#3C3489"></i>需重新詢價的紗線 ${nE?`<span class="price-badge expired">已過期 ${nE} 支</span>`:''}${nS?`<span class="price-badge soon">${YARN_EXPIRING_DAYS} 天內到期 ${nS} 支</span>`:''}</button>${body}</div>`;
+  const body=costRequoteOpen?`<div class="requote-body">${items.map(({y,v,sheets,who})=>`<div class="requote-row"><div><strong>${escHtml(y.supplier||'')}</strong> ${escHtml(y.spec||'')} ${isGreigeItem(y)?'<span class="kind-tag">胚布</span> ':''}${yarnValidityBadge(y)||'<span class="price-badge soon">未填報價日期</span>'}<div class="requote-meta">TWD ${trimNum(y.price)}/kg · ${escHtml(y.priceDate||'—')} 報價 · 用於 ${escHtml([...sheets].join('、'))}${who.size?' · 負責 '+escHtml([...who].join('、')):''}</div></div>${canWriteCost()?`<div class="requote-act"><input type="number" min="0" step="any" inputmode="decimal" id="rq-${y.id}" placeholder="新紗價" aria-label="新紗價" onkeydown="if(event.key==='Enter')requoteYarn('${y.id}')"><button class="btn-log" onclick="requoteYarn('${y.id}')">更新</button><button class="link-btn" onclick="requoteYarn('${y.id}',true)">價格不變</button></div>`:''}</div>`).join('')}</div>`:'';
+  box.innerHTML=`<div class="requote-panel"><button type="button" class="requote-head" aria-expanded="${costRequoteOpen}" onclick="toggleCostRequote()"><i class="ti ti-chevron-${costRequoteOpen?'down':'right'}" style="color:#3C3489"></i>需重新詢價的紗線${items.some(o=>isGreigeItem(o.y))?'與胚布':''} ${nE?`<span class="price-badge expired">已過期 ${nE} 支</span>`:''}${nS?`<span class="price-badge soon">${YARN_EXPIRING_DAYS} 天內到期 ${nS} 支</span>`:''}</button>${body}</div>`;
 }
 function requoteYarn(id,same){
   const y=yarnById(id);if(!y||!canWriteCost())return;
@@ -3428,7 +3500,7 @@ function renderCosts(){
 }
 function jumpToCost(id){
   const s=costList.find(x=>x.id===id);if(!s)return;
-  activeCostFlags.clear();['cost-brand-filter','cost-assistant-filter','cost-search'].forEach(f=>{document.getElementById(f).value='';});
+  activeCostFlags.clear();['cost-brand-filter','cost-assistant-filter','cost-source-filter','cost-search'].forEach(f=>{document.getElementById(f).value='';});
   openCostKey=costKeyOf(s);openCostId=id;switchView('cost');
   const row=document.querySelector('.ctable .yrow.open');if(row&&row.scrollIntoView)row.scrollIntoView({block:'start'});
 }
@@ -3437,27 +3509,67 @@ function jumpToCost(id){
 const csEl=id=>document.getElementById(id),csVal=id=>csEl(id).value.trim();
 function clearCostErr(k){csEl('cs-err-'+k).style.display='none';}
 function setCostMore(open){const box=csEl('cs-more');if(open===undefined)open=box.style.display==='none';box.style.display=open?'':'none';const t=csEl('cs-more-toggle');t.querySelector('.ti').className='ti ti-chevron-'+(open?'up':'down');t.querySelector('span').textContent=open?'收合更多欄位':'更多欄位（開發項目、布種、工廠、流程、工段 3／4、備註）';}
-const newCostRow=o=>Object.assign({pct:'',yarnId:null,brand:'',spec:'',name:'',price:'',text:'',build:null,confirmed:false,snap:null},o||{});
+const newCostRow=o=>Object.assign({pct:'',yarnId:null,brand:'',spec:'',name:'',price:'',text:'',build:null,confirmed:false,snap:null,moq:'',lead:'',moqTyped:false,moqOpen:false},o||{});
 const costRowText=r=>[r.brand,r.spec].filter(Boolean).join(' ');
-function costRowFrom(r,useLib){
-  const y=yarnById(r.yarnId)||findYarnMatch(r.brand,r.spec),o=newCostRow({pct:cHas(r.pct)?trimNum(r.pct):'',brand:r.brand||'',spec:canonSpec(r.spec||''),name:r.name||''});
+function costRowFrom(r,useLib,kind){
+  const y=yarnById(r.yarnId)||findYarnMatch(r.brand,r.spec,kind),o=newCostRow({pct:cHas(r.pct)?trimNum(r.pct):'',brand:r.brand||'',spec:canonSpec(r.spec||''),name:r.name||''});
   if(y){o.yarnId=y.id;o.brand=y.supplier||o.brand;o.spec=y.spec||o.spec;}
   if(useLib){if(y&&cHas(y.price))o.price=trimNum(y.price);}
   else{o.price=cHas(r.price)?trimNum(r.price):'';if(cHas(r.price))o.snap={price:cNum(r.price),date:r.priceDate||''};}
+  ['moq','lead'].forEach(k=>{o[k]=(!useLib&&String(r[k]||'').trim())||String(y&&y[k]||r[k]||'').trim();});
   o.text=costRowText(o);
-  if(!y&&(o.brand||o.spec))o.build=buildFromText(o.text,o.brand);
+  if(!y&&(o.brand||o.spec))o.build=kind==='greige'?{sup:o.brand,spec:o.spec,name:'',price:''}:buildFromText(o.text,o.brand);
   return o;
 }
+const greigeForm=()=>costSource==='greige';
+function paintCostSource(){
+  const g=greigeForm();document.querySelectorAll('#cs-source button').forEach(b=>{b.classList.toggle('on',b.dataset.k===costSource);b.setAttribute('aria-pressed',b.dataset.k===costSource);});
+  document.querySelectorAll('#cost-modal-bg .cs-knit-only').forEach(e=>{e.style.display=g?'none':'';});
+  csEl('cs-yarns').classList.toggle('greige',g);
+  csEl('cs-yarn-title').textContent=g?'購入胚布':'紗線';
+  csEl('cs-yarn-sub').textContent=g?'輸入胚布廠商或規格，從紗線庫選用；沒有的可直接新增。胚價為 NT/kg'+(costBackRef?`。參考：原本由紗價和織工推算的胚價是 ${fmtN(costBackRef)}`:''):'輸入廠牌或紗規，從紗線庫選用；沒有的可直接新增。紗價為 NT/kg';
+}
+// 切換自織／購胚：兩邊填的內容各自保留，切回來還在；存檔只存目前選的那一種
+function setCostSource(k){
+  if(k===costSource)return;closeCostMenu();
+  if(costSource==='knit'){const d=readCostForm(),m=costMissing(d);costBackRef=!m.some(x=>['紗價','紗線比例','織損','織工'].includes(x))?calcCost(d).greige:null;}
+  costStash[costSource]=costRows;costSource=k;
+  costRows=costStash[k]||(k==='greige'?[newCostRow({pct:'100'})]:[newCostRow(),newCostRow()]);
+  renderCostRows();costRows.forEach((r,i)=>{if(r.build)onCostBuild(i);});recalcCostModal();
+}
+function costMoqHTML(i,d){
+  const r=costRows[i];if(!r.brand||!r.spec)return '';
+  const edit=(t)=>r.moqOpen?'':`<a class="cost-link" onclick="openCostMoq(${i})">${t}</a>`;
+  if(!r.moq&&!r.lead)return edit('補 MOQ／交期');
+  const row=d.yarnRows.find(x=>x._i===i),y=row&&moqYards(d,row),bits=[];
+  if(r.moq)bits.push('<span class="price-badge soon">MOQ '+escHtml(moqText(r.moq))+'</span>');
+  if(r.lead)bits.push('<span class="price-badge soon">交期 '+escHtml(leadText(r.lead))+'</span>');
+  if(r.moq)bits.push(y?`用完約需 ${fmtYards(y,d.basis==='meter')} `:(moqKg(r.moq)?'填好比例、碼重和損耗後會換算碼數 ':'MOQ 不是公斤數，無法換算碼數 '));
+  return bits.join('')+(r.moqTyped&&r.yarnId?'<span style="color:#3C3489">存檔後更新紗線庫</span> ':'')+edit('修改');
+}
+function openCostMoq(i){
+  costRows[i].moqOpen=true;paintCostMoqEdit(i);recalcCostModal();csEl('cs-moqi-'+i).focus();
+}
+function paintCostMoqEdit(i){
+  const r=costRows[i],el=csEl('cs-moqedit-'+i);if(!el)return;if(greigeForm())r.moqOpen=true;
+  el.innerHTML=r.moqOpen?`<label for="cs-moqi-${i}">MOQ（kg）</label><input id="cs-moqi-${i}" type="text" value="${escHtml(r.moq)}" placeholder="例：1000" oninput="onCostMoq(${i},'moq',this.value)"><label for="cs-leadi-${i}">大貨交期（天）</label><input id="cs-leadi-${i}" type="text" value="${escHtml(r.lead)}" placeholder="例：45" oninput="onCostMoq(${i},'lead',this.value)">`:'';
+}
+function onCostMoq(i,k,v){
+  const r=costRows[i];costRows.forEach((x,j)=>{if(x!==r&&!(r.yarnId&&x.yarnId===r.yarnId))return;x[k]=v.trim();x.moqTyped=true;const o=j!==i&&csEl((k==='moq'?'cs-moqi-':'cs-leadi-')+j);if(o)o.value=v;});
+  recalcCostModal();
+}
 function renderCostRows(){
-  csEl('cs-yarns').innerHTML=costRows.map((r,i)=>`<div class="cs-yrow" id="cs-yrow-${i}"><div class="cs-yline"><input id="cs-pct-${i}" type="number" min="0" step="any" inputmode="decimal" placeholder="比例 %" aria-label="比例" value="${escHtml(r.pct)}" oninput="costRows[${i}].pct=this.value;recalcCostModal()"><div class="cs-pick"><input id="cs-yarn-${i}" type="text" autocomplete="off" placeholder="搜尋廠牌或紗規，例：勝隆 N66 40" aria-label="紗線" value="${escHtml(r.text)}" oninput="onCostYarnText(${i},this.value)" onfocus="openCostMenu(${i})" onblur="onCostYarnLeave(${i})" onkeydown="onCostYarnKeydown(event,${i})"><div id="cs-menu-${i}" class="cs-menu" style="display:none"></div></div><input id="cs-price-${i}" type="number" min="0" step="any" inputmode="decimal" placeholder="紗價" aria-label="紗價" value="${escHtml(r.price)}" oninput="onCostPrice(${i},this.value)"><button type="button" class="log-icon-btn" aria-label="移除這支紗" onclick="removeCostRow(${i})"><i class="ti ti-x"></i></button></div><div id="cs-build-${i}">${r.build?costBuildHTML(i):''}</div><div class="cs-hint" id="cs-hint-${i}"></div></div>`).join('');
-  csEl('cs-add-yarn').style.display=costRows.length>=COST_YARN_ROWS?'none':'';
+  paintCostSource();const g=greigeForm();
+  csEl('cs-yarns').innerHTML=costRows.map((r,i)=>`<div class="cs-yrow" id="cs-yrow-${i}"><div class="cs-yline"><input id="cs-pct-${i}" type="${g?'hidden':'number'}" min="0" step="any" inputmode="decimal" placeholder="比例 %" aria-label="比例" value="${escHtml(r.pct)}" oninput="costRows[${i}].pct=this.value;recalcCostModal()"><div class="cs-pick"><input id="cs-yarn-${i}" type="text" autocomplete="off" placeholder="${g?'搜尋胚布廠商或規格，例：達穎 T 75/72':'搜尋廠牌或紗規，例：勝隆 N66 40'}" aria-label="${g?'胚布':'紗線'}" value="${escHtml(r.text)}" oninput="onCostYarnText(${i},this.value)" onfocus="openCostMenu(${i})" onblur="onCostYarnLeave(${i})" onkeydown="onCostYarnKeydown(event,${i})"><div id="cs-menu-${i}" class="cs-menu" style="display:none"></div></div><input id="cs-price-${i}" type="number" min="0" step="any" inputmode="decimal" placeholder="${g?'胚價':'紗價'}" aria-label="${g?'胚價':'紗價'}" value="${escHtml(r.price)}" oninput="onCostPrice(${i},this.value)">${g?'':`<button type="button" class="log-icon-btn" aria-label="移除這支紗" onclick="removeCostRow(${i})"><i class="ti ti-x"></i></button>`}</div><div id="cs-build-${i}">${r.build?costBuildHTML(i):''}</div><div class="cs-hint" id="cs-hint-${i}"></div><div class="cs-moq" id="cs-moq-${i}"></div><div class="cs-moqedit" id="cs-moqedit-${i}"></div></div>`).join('');
+  costRows.forEach((r,i)=>paintCostMoqEdit(i));
+  csEl('cs-add-yarn').style.display=g||costRows.length>=COST_YARN_ROWS?'none':'';
 }
 function addCostRow(){if(costRows.length>=COST_YARN_ROWS)return;costRows.push(newCostRow());renderCostRows();recalcCostModal();csEl('cs-pct-'+(costRows.length-1)).focus();}
 function removeCostRow(i){costRows.splice(i,1);if(!costRows.length)costRows.push(newCostRow());renderCostRows();recalcCostModal();}
 // 搜尋選單：紗線庫符合的紗＋「新增這支紗」
 function costYarnMatches(text){
   const flat=normTxt(spandexText(String(text||'').replace(/[｜|]/g,' '),true)),terms=String(text||'').toLowerCase().replace(/[｜|]/g,' ').split(/\s+/).filter(Boolean);
-  return yarnList.filter(y=>{const hay=normTxt([y.supplier,y.spec,y.name].join(''));return !terms.length||hay.includes(flat)||terms.every(t=>hay.includes(t));})
+  return yarnList.filter(y=>{if(isGreigeItem(y)!==greigeForm())return false;const hay=normTxt([y.supplier,y.spec,y.name].join(''));return !terms.length||hay.includes(flat)||terms.every(t=>hay.includes(t));})
     .sort((a,b)=>(a.status==='暫不考慮')-(b.status==='暫不考慮')||String(a.supplier||'').localeCompare(String(b.supplier||''),'zh-Hant')||String(a.spec||'').localeCompare(String(b.spec||'')));
 }
 function openCostMenu(i){
@@ -3467,7 +3579,7 @@ function openCostMenu(i){
 }
 function paintCostMenu(){
   const {i,items,on}=costMenu,m=csEl('cs-menu-'+i);if(!m)return;const txt=costRows[i].text.trim();
-  m.innerHTML=items.map((o,k)=>o.add?`<div class="cs-opt new${k===on?' on':''}" onmousedown="event.preventDefault();pickCostMenu(${k})"><span><i class="ti ti-plus"></i> 新增紗線${txt&&!costRows[i].yarnId?'「'+escHtml(txt)+'」':''}</span></div>`:`<div class="cs-opt${k===on?' on':''}" onmousedown="event.preventDefault();pickCostMenu(${k})"><span>${escHtml(o.y.supplier||'—')}　${escHtml(o.y.spec||'')}${o.y.name?`<span class="ysub"> ${escHtml(o.y.name)}</span>`:''}</span><span class="r">${cHas(o.y.price)?trimNum(o.y.price)+' '+yarnValidityBadge(o.y):'無報價'}</span></div>`).join('');
+  m.innerHTML=items.map((o,k)=>o.add?`<div class="cs-opt new${k===on?' on':''}" onmousedown="event.preventDefault();pickCostMenu(${k})"><span><i class="ti ti-plus"></i> 新增${greigeForm()?'胚布':'紗線'}${txt&&!costRows[i].yarnId?'「'+escHtml(txt)+'」':''}</span></div>`:`<div class="cs-opt${k===on?' on':''}" onmousedown="event.preventDefault();pickCostMenu(${k})"><span>${escHtml(o.y.supplier||'—')}　${escHtml(o.y.spec||'')}${o.y.name?`<span class="ysub"> ${escHtml(o.y.name)}</span>`:''}</span><span class="r">${cHas(o.y.price)?trimNum(o.y.price)+' '+yarnValidityBadge(o.y):'無報價'}</span></div>`).join('');
   m.style.display='';
 }
 function closeCostMenu(){if(costMenu.i>=0){const m=csEl('cs-menu-'+costMenu.i);if(m)m.style.display='none';}costMenu={i:-1,items:[],on:0};}
@@ -3480,14 +3592,16 @@ function onCostYarnKeydown(e,i){
 }
 function onCostYarnText(i,v){
   const r=costRows[i];r.text=v;
-  if(r.yarnId){r.yarnId=null;r.brand='';r.spec='';if(!r.typed)setCostPrice(i,'');r.confirmed=false;r.snap=null;}
+  if(r.yarnId){r.yarnId=null;r.brand='';r.spec='';if(!r.typed)setCostPrice(i,'');r.confirmed=false;r.snap=null;clearCostMoq(i);}
   if(r.build){r.build=null;csEl('cs-build-'+i).innerHTML='';}
   openCostMenu(i);recalcCostModal();
 }
+function clearCostMoq(i){Object.assign(costRows[i],{moq:'',lead:'',moqTyped:false,moqOpen:false});paintCostMoqEdit(i);}
 function setCostPrice(i,v){costRows[i].price=v;const el=csEl('cs-price-'+i);if(el)el.value=v;}
 function useCostYarn(i,y){
   const r=costRows[i],keep=r.typed&&cHas(r.price);
   Object.assign(r,{yarnId:y.id,brand:y.supplier||'',spec:y.spec||'',name:'',build:null,confirmed:false,snap:null});r.text=costRowText(r);
+  if(!r.moqTyped){r.moq=String(y.moq||'').trim();r.lead=String(y.lead||'').trim();paintCostMoqEdit(i);}
   csEl('cs-yarn-'+i).value=r.text;csEl('cs-build-'+i).innerHTML='';
   if(!keep)setCostPrice(i,cHas(y.price)?trimNum(y.price):'');
 }
@@ -3504,7 +3618,7 @@ function onCostYarnLeave(i){
 }
 function onCostYarnBlur(i){
   if(costMenu.i===i)closeCostMenu();const r=costRows[i];if(!r||r.yarnId||r.build||!r.text.trim())return;
-  const p=parseYarnFree(r.text),y=findYarnMatch(p.supplier,p.spec);
+  const p=greigeForm()?greigeFromText(r.text):parseYarnFree(r.text),y=greigeForm()?findYarnMatch(p.sup,p.spec,'greige'):findYarnMatch(p.supplier,p.spec);
   if(y)useCostYarn(i,y);else startCostBuild(i,true);
   recalcCostModal();
 }
@@ -3513,22 +3627,32 @@ function buildFromText(text,brand){
   let sup=p.supplier||brand||'',extra=rest;if(!sup&&/^[一-鿿]{2,4}$/.test(rest)){sup=rest;extra='';}
   return {sup,mat:q.mat||'',den:q.den||'',fil:q.fil||'',lus:q.lus||'',proc:q.proc||'',rec:!!q.rec,name:[p.name,brand&&!p.supplier?'':extra].filter(Boolean).join(' ').trim(),price:p.price};
 }
+// 胚布：第一段（或已知的胚布廠商）當廠商，其餘當規格
+function greigeFromText(text){
+  let t=String(text||'').replace(/\s+/g,' ').trim(),price='';
+  const pm=t.match(/(?:NT\$|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:元|塊)/);if(pm){price=pm[1]||pm[2];t=t.replace(pm[0],' ').replace(/\s+/g,' ').trim();}
+  const known=[...new Set(yarnList.filter(isGreigeItem).map(y=>y.supplier).filter(Boolean))].sort((a,b)=>b.length-a.length).find(x=>t.toLowerCase().startsWith(x.toLowerCase()));
+  if(known)return {sup:known,spec:t.slice(known.length).trim(),name:'',price};
+  const m=t.match(/^([一-鿿]{2,5})\s*(.*)$/)||t.match(/^(\S+)\s+(.+)$/);
+  return m?{sup:m[1],spec:m[2].trim(),name:'',price}:{sup:'',spec:t,name:'',price};
+}
 function startCostBuild(i,noFocus){
-  const r=costRows[i];r.build=buildFromText(r.yarnId?'':r.text);r.yarnId=null;r.snap=null;r.confirmed=false;
+  const r=costRows[i];r.build=(greigeForm()?greigeFromText:buildFromText)(r.yarnId?'':r.text);if(r.yarnId&&!r.moqTyped)clearCostMoq(i);r.yarnId=null;r.snap=null;r.confirmed=false;
   if(r.build.price&&!cHas(r.price)){setCostPrice(i,r.build.price);r.typed=true;}
   csEl('cs-build-'+i).innerHTML=costBuildHTML(i);onCostBuild(i);
-  if(!noFocus){const f=['sup','mat','den'].find(k=>!r.build||!r.build[k]);if(r.build)csEl(`cs-b-${f||'fil'}-${i}`).focus();}
+  if(!noFocus){const f=(greigeForm()?['sup','spec']:['sup','mat','den']).find(k=>!r.build||!r.build[k])||(greigeForm()?'spec':'');if(r.build)csEl(`cs-b-${f||'fil'}-${i}`).focus();}
 }
 function costBuildHTML(i){
   const b=costRows[i].build,f=(k,l,ph,list)=>`<div><label class="yspec-lab" for="cs-b-${k}-${i}">${l}</label><input id="cs-b-${k}-${i}" type="text" value="${escHtml(b[k])}" placeholder="${ph}"${list?` list="${list}"`:''} oninput="costRows[${i}].build.${k}=this.value;onCostBuild(${i})"></div>`;
-  return `<div class="cs-build"><div class="g">${f('sup','紗廠','勝隆','cost-supplier-datalist')}${f('mat','材質','T','ys-mat-list')}${f('den','丹尼／支數','75')}${f('fil','孔數','48')}${f('lus','光澤','SD','ys-lus-list')}${f('proc','加工','DTY','ys-proc-list')}<label class="cs-build-rec"><input type="checkbox" id="cs-b-rec-${i}"${b.rec?' checked':''} onchange="costRows[${i}].build.rec=this.checked;onCostBuild(${i})">REC</label></div><div class="out" id="cs-b-out-${i}"></div></div>`;
+  if(greigeForm())return `<div class="cs-build"><div class="g">${f('sup','胚布廠商','達穎','cost-greige-datalist')}${f('spec','胚布規格／胚號','T 75/72 SD DTY REC 單面布')}</div><div class="out" id="cs-b-out-${i}"></div></div>`;
+  return `<div class="cs-build"><div class="g">${f('sup','紗廠','勝隆','cost-supplier-datalist')}${f('mat','材質','T','ys-mat-list')}${f('den','丹尼／支數','75')}${f('fil','條數','48')}${f('lus','光澤','SD','ys-lus-list')}${f('proc','加工','DTY','ys-proc-list')}<label class="cs-build-rec"><input type="checkbox" id="cs-b-rec-${i}"${b.rec?' checked':''} onchange="costRows[${i}].build.rec=this.checked;onCostBuild(${i})">REC</label></div><div class="out" id="cs-b-out-${i}"></div></div>`;
 }
 function onCostBuild(i){
   const r=costRows[i],b=r.build;if(!b)return;
-  r.brand=b.sup.replace(/\s+/g,' ').trim();r.spec=composeSpecFromParts(b);
-  const eb=elastaneBrand(' '+b.mat);r.name=eb&&normTxt(eb)!==normTxt(r.brand)&&!b.name.includes(eb)?[eb,b.name].filter(Boolean).join(' '):b.name;
-  const y=findYarnMatch(r.brand,r.spec);
-  csEl('cs-b-out-'+i).innerHTML=!r.brand||!r.spec?'填紗廠、材質和丹尼／支數':(y?`紗線庫已有「${escHtml(y.supplier+' '+y.spec)}」 <a class="cost-link" onclick="useCostYarn(${i},yarnById('${y.id}'));recalcCostModal()">選用</a>`:`將新增：<strong>${escHtml(r.brand)} ${escHtml(r.spec)}</strong>${r.name?'（'+escHtml(r.name)+'）':''}`);
+  const g=greigeForm();r.brand=b.sup.replace(/\s+/g,' ').trim();r.spec=g?canonSpec(b.spec):composeSpecFromParts(b);
+  const eb=g?'':elastaneBrand(' '+b.mat);r.name=eb&&normTxt(eb)!==normTxt(r.brand)&&!b.name.includes(eb)?[eb,b.name].filter(Boolean).join(' '):b.name;
+  const y=findYarnMatch(r.brand,r.spec,costSource);
+  csEl('cs-b-out-'+i).innerHTML=!r.brand||!r.spec?(g?'填胚布廠商和規格':'填紗廠、材質和丹尼／支數'):(y?`紗線庫已有「${escHtml(y.supplier+' '+y.spec)}」 <a class="cost-link" onclick="useCostYarn(${i},yarnById('${y.id}'));recalcCostModal()">選用</a>`:`將新增：<strong>${escHtml(r.brand)} ${escHtml(r.spec)}</strong>${r.name?'（'+escHtml(r.name)+'）':''}`);
   recalcCostModal();
 }
 function onCostPrice(i,v){const r=costRows[i];r.price=v;r.typed=v!=='';r.confirmed=false;recalcCostModal();}
@@ -3536,7 +3660,7 @@ function confirmCostPrice(i){costRows[i].confirmed=true;recalcCostModal();}
 function useLibPrice(i){const r=costRows[i],y=yarnById(r.yarnId);if(!y)return;r.snap=null;r.typed=false;r.confirmed=false;setCostPrice(i,trimNum(y.price));recalcCostModal();}
 // 這一列的紗價日期與來源：snap 沿用這張成本表原本的紗價／lib 紗線庫現價／new 新報價（日期＝今天）
 function costRowPrice(r){
-  const y=yarnById(r.yarnId)||findYarnMatch(r.brand,r.spec);
+  const y=yarnById(r.yarnId)||findYarnMatch(r.brand,r.spec,costSource);
   if(!cHas(r.price))return {src:'none',date:'',y};
   const p=cNum(r.price);
   if(!r.confirmed&&r.snap&&r.snap.price===p)return {src:'snap',date:r.snap.date,y};
@@ -3558,9 +3682,10 @@ function costRowHint(i,ref){
 function readCostForm(){
   const d={};COST_FIELDS.forEach(([f,k])=>{d[k]=csVal(f);});
   COST_NUM_KEYS.forEach(k=>{d[k]=cHas(d[k])?parseFloat(d[k]):'';});
-  d.brand=d.brand.replace(/\s+/g,' ');d.quoteDate=costAuto.date;d.assistant=costAuto.assistant;d.basis=csEl('cs-basis').value==='meter'?'meter':'yard';d.devItemId=csEl('cs-dev').value||'';
+  d.brand=d.brand.replace(/\s+/g,' ');d.quoteDate=costAuto.date;d.assistant=costAuto.assistant;d.basis=csEl('cs-basis').value==='meter'?'meter':'yard';d.devItemId=csEl('cs-dev').value||'';d.fabricSource=costSource;
+  if(greigeForm()){d.knitLoss=0;d.knitFee=0;}
   const ref=d.quoteDate||TODAY;
-  d.yarnRows=costRows.filter(r=>r.pct!==''||r.text.trim()||r.build||cHas(r.price)).map(r=>{const p=costRowPrice(r);return {pct:cHas(r.pct)?parseFloat(r.pct):'',brand:r.brand,spec:r.spec,name:r.name||'',price:cHas(r.price)?parseFloat(r.price):'',priceDate:p.date,yarnId:p.y?p.y.id:null,stale:p.src!=='new'&&priceStateAt(r.price,p.date,ref).k==='exp',_src:p.src};});
+  d.yarnRows=costRows.filter(r=>(!greigeForm()&&r.pct!=='')||r.text.trim()||r.build||cHas(r.price)).map(r=>{const p=costRowPrice(r);return {pct:cHas(r.pct)?parseFloat(r.pct):'',brand:r.brand,spec:r.spec,name:r.name||'',price:cHas(r.price)?parseFloat(r.price):'',priceDate:p.date,yarnId:p.y?p.y.id:null,stale:p.src!=='new'&&priceStateAt(r.price,p.date,ref).k==='exp',moq:r.moq||'',lead:r.lead||'',_src:p.src,_i:costRows.indexOf(r)};});
   return d;
 }
 // 碼重：預設自動換算；手動修正後保留手動值，清空或按「改用」回到自動
@@ -3576,11 +3701,12 @@ function recalcCostModal(){
   if(csEl('cost-modal-bg').style.display==='none')return;
   paintCostWeight();
   const d=readCostForm(),ref=d.quoteDate||TODAY;
-  costRows.forEach((r,i)=>{const [cls,h]=costRowHint(i,ref),el=csEl('cs-hint-'+i);el.className='cs-hint'+(cls?' '+cls:'');el.innerHTML=h;});
-  const total=d.yarnRows.reduce((t,r)=>t+cNum(r.pct),0),tEl=csEl('cs-yarn-total');tEl.textContent=total?`比例合計 ${trimNum(total)}%`:'';tEl.classList.toggle('warn',Math.abs(total-100)>0.5);
+  costRows.forEach((r,i)=>{const [cls,h]=costRowHint(i,ref),el=csEl('cs-hint-'+i);el.className='cs-hint'+(cls?' '+cls:'');el.innerHTML=greigeForm()?h.replace(/紗價/g,'胚價').replace(/這支紗/g,'這款胚布'):h;csEl('cs-moq-'+i).innerHTML=costMoqHTML(i,d);});
+  csEl('cs-moqsum').innerHTML=costMoqSummary(d);
+  const total=d.yarnRows.reduce((t,r)=>t+cNum(r.pct),0),tEl=csEl('cs-yarn-total');tEl.textContent=total&&!greigeForm()?`比例合計 ${trimNum(total)}%`:'';tEl.classList.toggle('warn',Math.abs(total-100)>0.5);
   const miss=costMissing(d),c=calcCost(d),u=d.basis==='meter'?'M':'Y',v=d.basis==='meter'?c.costUsdM:c.costUsdY;
   // 各段成本：只要該段需要的資料齊了就顯示
-  const need=[['紗價','紗線比例'],['織損','織工'],['染損','染工'],['幅寬','圓碼','碼重'],['匯率']],ok=n=>!need.slice(0,n).some(g=>g.some(k=>miss.includes(k)));
+  const need=[['紗價','紗線比例','胚價'],['織損','織工'],['染損','染工'],['幅寬','圓碼','碼重'],['匯率']],ok=n=>!need.slice(0,n).some(g=>g.some(k=>miss.includes(k)));
   const out=(id,on,txt,neg)=>{const el=csEl(id);el.textContent=on?txt:'—';el.className='cs-out'+(on?(neg?' neg':''):' no');};
   out('cs-o-yarn',ok(1),fmtN(c.yarnCost));out('cs-o-greige',ok(2),fmtN(c.greige));out('cs-o-kg',ok(3),fmtN(c.costKg));out('cs-o-yard',ok(4),fmtN(c.costY));
   csEl('cs-o-usd-l').textContent=`成品成本（US$/${u==='M'?'米':'碼'}）`;out('cs-o-usd',ok(5),fmtN(v));out('cs-o-margin',ok(5)&&c.margin!=null,fmtPct(c.margin),c.margin<0);
@@ -3622,7 +3748,8 @@ function openCostModal(id=null,fromId=null,mode){
   if(id&&(!src||!canEditCost(src))){showToast('✗ 只有建立者或負責助理可以編輯這張成本表');return;}
   mode=id?'edit':(src?mode:'new');editingCostId=id;
   const opts=(el,vals)=>{csEl(el).innerHTML=[...vals].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(v=>`<option value="${escHtml(v)}">`).join('');};
-  opts('cost-supplier-datalist',new Set([...YARN_BRANDS,...yarnList.map(y=>y.supplier)]));
+  opts('cost-supplier-datalist',new Set([...YARN_BRANDS,...yarnList.filter(y=>!isGreigeItem(y)).map(y=>y.supplier)]));
+  opts('cost-greige-datalist',new Set(yarnList.filter(isGreigeItem).map(y=>y.supplier)));
   opts('cost-brand-datalist',new Set([...customers.map(c=>c.brand),...costList.map(s=>s.brand)].map(b=>String(b||'').trim())));
   [['cost-knitter-datalist','knitFactory','knitter'],['cost-dyehouse-datalist','dyeFactory','dyehouse'],['cost-finhouse-datalist','finishFactory','']].forEach(([dl,k,dk])=>opts(dl,new Set([...costList.map(s=>String(s[k]||'').trim()),...(dk?customers.map(c=>String(c[dk]||'').trim()):[])])));
   csEl('cs-dev').innerHTML='<option value="">不連結</option>'+[...customers].sort((a,b)=>String(a.article||'').localeCompare(String(b.article||''))).map(c=>`<option value="${c.id}">${escHtml((c.article||'(無 Article#)')+'｜'+(c.brand||''))}</option>`).join('');
@@ -3635,10 +3762,12 @@ function openCostModal(id=null,fromId=null,mode){
   csEl('cs-dev').value=src&&mode!=='copy'&&customers.some(c=>c.id===src.devItemId)?src.devItemId:'';
   initFx(mode,src);
   if(mode==='copy'){csEl('cs-article').value='';csEl('cs-brand').value='';csEl('cs-quote').value='';}
-  costRows=src&&src.yarnRows.length?src.yarnRows.map(r=>costRowFrom(r,mode!=='edit')):[newCostRow(),newCostRow()];
+  costSource=isGreigeCost(src)?'greige':'knit';costStash={};costBackRef=null;
+  if(greigeForm()){csEl('cs-knitloss').value='';csEl('cs-knitfee').value='';}
+  costRows=src&&src.yarnRows.length?src.yarnRows.map(r=>costRowFrom(r,mode!=='edit',costSource)):(greigeForm()?[newCostRow({pct:'100'})]:[newCostRow(),newCostRow()]);
   ['brand','article'].forEach(clearCostErr);
   setCostMore(!!(src&&mode==='edit'&&COST_MORE_KEYS.some(k=>src[k]!==''&&src[k]!=null)));
-  csEl('cost-modal-title').textContent={edit:'編輯成本表',requote:`重新報價：${src?src.article:''}（紗價已換成紗線庫現價）`,copy:'複製成本表（請填新的品牌與布號）',new:'新增成本表'}[mode];
+  csEl('cost-modal-title').textContent={edit:'編輯成本表',requote:`重新報價：${src?src.article:''}（${greigeForm()?'胚價':'紗價'}已換成紗線庫現價）`,copy:'複製成本表（請填新的品牌與布號）',new:'新增成本表'}[mode];
   costSaving=false;csEl('cs-save-btn').disabled=false;
   csEl('cost-modal-bg').style.display='flex';renderCostRows();costRows.forEach((r,i)=>{if(r.build)onCostBuild(i);});recalcCostModal();
   const b=document.querySelector('#cost-modal-bg .modal-body');if(b)b.scrollTop=0;
@@ -3649,7 +3778,7 @@ function onCostDevPicked(){
   const c=customers.find(x=>x.id===csEl('cs-dev').value);if(!c)return;
   const fill=(id,v)=>{const el=csEl(id);if(!el.value.trim()&&v!=null&&String(v).trim())el.value=v;};
   fill('cs-brand',c.brand);fill('cs-article',c.article);fill('cs-gauge',c.gauge);fill('cs-knitter',c.knitter);fill('cs-dyehouse',c.dyehouse);fill('cs-season',c.season);fill('cs-width',c.cw);fill('cs-round',c.gsm);['brand','article'].forEach(clearCostErr);
-  if(costRows.every(r=>!r.text.trim()&&!r.build&&!cHas(r.price)&&r.pct==='')&&(c.yarnRows||[]).length){costRows=c.yarnRows.slice(0,COST_YARN_ROWS).map(r=>costRowFrom(r,true));renderCostRows();costRows.forEach((r,i)=>{if(r.build)onCostBuild(i);});}
+  if(!greigeForm()&&costRows.every(r=>!r.text.trim()&&!r.build&&!cHas(r.price)&&r.pct==='')&&(c.yarnRows||[]).length){costRows=c.yarnRows.slice(0,COST_YARN_ROWS).map(r=>costRowFrom(r,true));renderCostRows();costRows.forEach((r,i)=>{if(r.build)onCostBuild(i);});}
   recalcCostModal();
 }
 
@@ -3668,25 +3797,29 @@ function saveCost(){
   const d=readCostForm();let first=null;
   [['brand','cs-brand'],['article','cs-article']].forEach(([k,id])=>{if(!d[k]){csEl('cs-err-'+k).style.display='block';first=first||id;}});
   if(first){csEl(first).focus();showToast('請填寫品牌與推廣布號');return;}
-  if(!d.yarnRows.length){csEl('cs-yarn-0').focus();showToast('請至少填一支紗');return;}
-  const badRow=costRows.findIndex(r=>(r.pct!==''||r.text.trim()||r.build||cHas(r.price))&&(!r.brand||!r.spec));
-  if(badRow>=0){showToast(`第 ${badRow+1} 支紗請從清單選用，或補齊紗廠、材質和丹尼／支數`);const b=csEl('cs-b-sup-'+badRow);(b||csEl('cs-yarn-'+badRow)).focus();return;}
+  if(!d.yarnRows.length){csEl('cs-yarn-0').focus();showToast(greigeForm()?'請填寫購入的胚布':'請至少填一支紗');return;}
+  const badRow=costRows.findIndex(r=>((!greigeForm()&&r.pct!=='')||r.text.trim()||r.build||cHas(r.price))&&(!r.brand||!r.spec));
+  if(badRow>=0){showToast(greigeForm()?'胚布請從清單選用，或補齊廠商和規格':`第 ${badRow+1} 支紗請從清單選用，或補齊紗廠、材質和丹尼／支數`);const b=csEl('cs-b-sup-'+badRow);(b||csEl('cs-yarn-'+badRow)).focus();return;}
   if(['knitLoss','dyeLoss','p3Loss','p4Loss'].some(k=>d[k]!==''&&(d[k]<0||d[k]>=100))){showToast('損耗需介於 0 到 100 之間');return;}
   if([...COST_NUM_KEYS.map(k=>d[k]),...d.yarnRows.flatMap(r=>[r.price,r.pct])].some(v=>v!==''&&v<0)){showToast('數字不能是負數');return;}
-  const batch=firebase.firestore().batch(),done=new Map();let nNew=0,nUpd=0;
+  const batch=firebase.firestore().batch(),done=new Map();let nNew=0,nUpd=0,nMoq=0;
   for(const r of d.yarnRows){
     const key=r.yarnId||normTxt(r.brand)+'|'+specKey(r.spec);
     if(done.has(key)){const o=done.get(key);if(cHas(r.price)&&cHas(o.price)&&cNum(o.price)!==cNum(r.price)){showToast(`「${r.brand} ${r.spec}」填了兩種不同的紗價，請統一`);return;}r.yarnId=o.id;continue;}
-    const y=yarnById(r.yarnId);
+    const y=yarnById(r.yarnId),cr=costRows[r._i],moqNew=y&&cr.moqTyped&&(String(y.moq||'').trim()!==r.moq||String(y.lead||'').trim()!==r.lead);
     if(!y){
-      const known=[...new Set([...YARN_BRANDS,...yarnList.map(x=>x.supplier).filter(Boolean)])].find(s=>normTxt(s)===normTxt(r.brand));if(known)r.brand=known;
+      const known=[...new Set([...(greigeForm()?[]:YARN_BRANDS),...yarnList.map(x=>x.supplier).filter(Boolean)])].find(s=>normTxt(s)===normTxt(r.brand));if(known)r.brand=known;
       const ref=yarnRef.doc(),base={price:'',priceDate:'',priceHistory:[],logs:[]};
-      batch.set(ref,{supplier:r.brand,spec:r.spec,name:r.name||'',moq:'',lead:'',link:'',nextStep:'',nextDate:'',note:'',functions:[],status:'已用於開發',source:'cost',price:'',priceDate:'',currency:'TWD',unit:'kg',logs:[],...(cHas(r.price)?costYarnUpdate(base,r.price,'成本表',d.article):{}),createdBy:currentUserEmail,createdAt:TODAY,updatedAt:TODAY});
+      batch.set(ref,{supplier:r.brand,spec:r.spec,name:r.name||'',...(greigeForm()?{kind:'greige'}:{}),moq:r.moq,lead:r.lead,link:'',nextStep:'',nextDate:'',note:'',functions:[],status:'已用於開發',source:'cost',price:'',priceDate:'',currency:'TWD',unit:'kg',logs:[],...(cHas(r.price)?costYarnUpdate(base,r.price,'成本表',d.article):{}),createdBy:currentUserEmail,createdAt:TODAY,updatedAt:TODAY});
       r.yarnId=ref.id;nNew++;
-    }else if(r._src==='new'){batch.update(yarnRef.doc(y.id),costYarnUpdate(y,r.price,'成本表',d.article));nUpd++;}
+    }else{
+      const u=r._src==='new'?costYarnUpdate(y,r.price,'成本表',d.article):null;if(u)nUpd++;
+      if(moqNew){nMoq++;const o=u||{logs:y.logs||[],updatedAt:TODAY};batch.update(yarnRef.doc(y.id),{...o,moq:r.moq,lead:r.lead,logs:[{id:newLogId(),date:TODAY,text:`MOQ ${moqText(r.moq)||'未填'}，大貨交期 ${leadText(r.lead)||'未填'}（成本表 ${d.article}）`},...o.logs]});}
+      else if(u)batch.update(yarnRef.doc(y.id),u);
+    }
     done.set(key,{id:r.yarnId,price:r.price});
   }
-  d.yarnRows=d.yarnRows.map(({_src,name,...r})=>r);
+  d.yarnRows=d.yarnRows.map(({_src,_i,name,...r})=>r);
   d.fxSource=fxSourceOf(existing,d.fxRate);
   const miss=costMissing(d);d.missing=miss;d.calc=miss.length?null:roundCalc(calcCost(d));d.updatedAt=TODAY;d.updatedBy=currentUserEmail;
   const ref=existing?costRef.doc(existing.id):costRef.doc();
@@ -3694,7 +3827,7 @@ function saveCost(){
   costSaving=true;csEl('cs-save-btn').disabled=true;
   batch.commit().then(()=>{
     costSaving=false;closeCostModal();openCostKey=costKeyOf(d);openCostId=ref.id;renderCosts();
-    showToast('✓ 已儲存'+(miss.length?`，還缺 ${miss.join('、')}`:'')+(nNew?`；新增 ${nNew} 支紗`:'')+(nUpd?`；更新 ${nUpd} 支紗價`:''));
+    showToast('✓ 已儲存'+(miss.length?`，還缺 ${miss.join('、')}`:'')+(nNew?`；新增 ${nNew} ${isGreigeCost(d)?'款胚布':'支紗'}`:'')+(nUpd?(isGreigeCost(d)?'；胚價已更新':`；更新 ${nUpd} 支紗價`):'')+(nMoq?'；MOQ／交期已更新':''));
   }).catch(err=>{costSaving=false;csEl('cs-save-btn').disabled=false;showToast('✗ 沒有儲存，成本表和紗價都未變更：'+err.message);});
 }
 function deleteCost(id){
@@ -3752,6 +3885,8 @@ function costExportColumns(basis){
     add('margin','M價利潤','',{f:L=>`IF(${L('quoteM')}=0,"",(${L('quoteM')}-${L('costUsdM')})/${L('quoteM')})`},'0.00%');
   }
   add('fx','匯率','',s=>num(s.fxRate));
+  add('source','胚布來源','',s=>isGreigeCost(s)?'購胚（成分1 為胚布，紗價欄為胚價）':'自織');
+  add('moq','MOQ／交期','',s=>s.yarnRows.map(r=>{const m=moqText(rowInfo(r,'moq')),l=leadText(rowInfo(r,'lead')),y=moqYards(s,r);return m||l?`${r.brand} ${r.spec}：${[m?'MOQ '+m+(y?`（約 ${fmtYards(y,s.basis==='meter')}）`:''):'',l?'交期 '+l:''].filter(Boolean).join('，')}`:'';}).filter(Boolean).join('\n'));
   add('miss','缺少資料','',s=>costMissing(s).join('、'));add('stale','紗價註記','',s=>s.yarnRows.filter(r=>r.stale).map(r=>`報價時紗價已過期：${r.brand} ${r.spec}（${r.priceDate}）`).join('\n'));
   return cols;
 }
@@ -3781,7 +3916,7 @@ function buildCostWorksheet(XLSX,items,basis){
   });
   ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:items.length+1,c:cols.length-1}});
   ws['!merges']=merges;
-  ws['!cols']=cols.map(c=>({wch:['yspec0','yspec1','yspec2','yspec3','yspec4','dyeflow','finflow','comp','stale'].includes(c.id)?22:(c.id==='date'?12:(c.id==='miss'?18:11))}));
+  ws['!cols']=cols.map(c=>({wch:['yspec0','yspec1','yspec2','yspec3','yspec4','dyeflow','finflow','comp','stale','source','moq'].includes(c.id)?22:(c.id==='date'?12:(c.id==='miss'?18:11))}));
   ws['!rows']=[{hpt:22},{hpt:22}];
   return ws;
 }
@@ -3842,8 +3977,8 @@ function buildExportSheet(view){
     const grouped=yarnGroupBy!=='none';
     const keyFn=y=>{const k=yarnGroupBy==='status'?y.status:String(y.supplier||'').trim();return {key:k||'',label:k||''};};
     const items=grouped?orderByGroup(list,keyFn,yarnGroupKeys):list.map(x=>({x,g:''}));
-    const headers=[...(grouped?['分組']:[]),'紗廠','紗線規格','紗名／型號','功能','最新報價 (TWD/kg)','報價日期','有效至','報價狀態','報價紀錄（新到舊）','MOQ (kg)','大貨交期','狀態','用於開發項目','下一步','下一步日期','最後更新','建立者','討論紀錄（新到舊）','資料連結','用途／想法'];
-    const rows=items.map(({x:y,g})=>[...(grouped?[g]:[]),y.supplier||'',y.spec||'',y.name||'',(y.functions||[]).join('、'),y.price===''||y.price==null?'':y.price,y.priceDate||'',yarnValidUntil(y),{ok:'有效',soon:'即將到期',exp:'已過期',none:''}[yarnValidity(y).state],yarnPriceHistory(y).map(e=>`${e.date||'—'}｜${e.price}｜有效至 ${e.validUntil||'—'}${e.src||e.ref?'｜'+[e.src,e.ref].filter(Boolean).join(' '):''}`).join('\n'),y.moq||'',y.lead||'',y.status||'',[...new Set(linkedDevItems(y.id).map(({c})=>c.article||'(無 Article#)'))].join('、'),y.nextStep||'',y.nextDate||'',y.updatedAt||'',displayName(y.createdBy),allLogsText(y),y.link||'',y.note||'']);
+    const headers=[...(grouped?['分組']:[]),'類型','紗廠','紗線規格','紗名／型號','功能','最新報價 (TWD/kg)','報價日期','有效至','報價狀態','報價紀錄（新到舊）','MOQ (kg)','大貨交期','狀態','用於開發項目','下一步','下一步日期','最後更新','建立者','討論紀錄（新到舊）','資料連結','用途／想法'];
+    const rows=items.map(({x:y,g})=>[...(grouped?[g]:[]),isGreigeItem(y)?'胚布':'紗線',y.supplier||'',y.spec||'',y.name||'',(y.functions||[]).join('、'),y.price===''||y.price==null?'':y.price,y.priceDate||'',yarnValidUntil(y),{ok:'有效',soon:'即將到期',exp:'已過期',none:''}[yarnValidity(y).state],yarnPriceHistory(y).map(e=>`${e.date||'—'}｜${e.price}｜有效至 ${e.validUntil||'—'}${e.src||e.ref?'｜'+[e.src,e.ref].filter(Boolean).join(' '):''}`).join('\n'),y.moq||'',y.lead||'',y.status||'',[...new Set(linkedDevItems(y.id).map(({c})=>c.article||'(無 Article#)'))].join('、'),y.nextStep||'',y.nextDate||'',y.updatedAt||'',displayName(y.createdBy),allLogsText(y),y.link||'',y.note||'']);
     return {name:'紗線庫',headers,rows};
   }
   return null;
