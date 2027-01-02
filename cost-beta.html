@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2027-01-02.1">
+<meta name="app-version" content="2027-01-02.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>測試版 Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -408,6 +408,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .cs-fee{display:flex;gap:6px;align-items:stretch;}
 .cs-fee input{flex:1 1 0;min-width:0;}
 .cs-fee .seg{flex:none;}
+.cs-perkg{flex:none;font-size:12.5px;line-height:36px;color:var(--color-text-secondary);}
 .cs-fee .seg button{padding:0 9px;font-size:12px;}
 .cs-feehint{font-size:11px;line-height:1.5;color:var(--color-text-tertiary);margin-top:4px;}
 .cs-feehint:empty{display:none;}
@@ -454,9 +455,42 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .cs-out.no{color:var(--color-text-tertiary);font-weight:400;}
 .cs-out.neg{color:#B3261E;background:#FBE9E7;}
 .cs-fxnote{margin-top:-2px;}
-.mf-grid.cs-top{grid-template-columns:1.5fr 1.5fr repeat(3,minmax(0,1fr));}
-.cs-foot{align-items:center;}
-.cs-sum{flex:1;min-width:0;font-size:13px;color:var(--color-text-primary);line-height:1.5;}
+.mf-grid.cs-top{grid-template-columns:1.1fr 1.2fr 1.9fr repeat(3,minmax(0,.85fr));}
+.modal.modal-cost{width:1040px;max-width:95vw;max-height:94vh;}
+.cs-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.cs-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px;}
+.cs-head .mf-sec{margin:0;padding:0;border:none;font-size:14px;color:var(--color-text-primary);}
+.cs-head .seg button{padding:4px 12px;font-size:12.5px;}
+.cs-head .mf-hint{margin-left:0;flex:1;min-width:0;}
+.stg{display:grid;grid-template-columns:78px minmax(0,1.05fr) minmax(0,2.5fr) minmax(0,.62fr) minmax(0,1.75fr) 92px;gap:0 10px;align-items:start;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.stg .field{margin-bottom:0;min-width:0;}
+.stg-h{padding:0 0 6px;font-size:12px;color:var(--color-text-secondary);border-bottom-color:var(--color-border-secondary);}
+.stg-h>:last-child,.stg-sum{text-align:right;}
+.stg-n{font-size:13.5px;font-weight:600;line-height:36px;display:flex;align-items:center;gap:2px;white-space:nowrap;}
+.stg-n .log-icon-btn{padding:4px;}
+.stg-spec{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));}
+.stg-spec.two{grid-template-columns:76px minmax(0,1fr);}.stg-spec.one{grid-template-columns:minmax(0,1fr);}
+.stg .field>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.cs-sfx{position:relative;}.cs-sfx input{padding-right:26px;}
+.cs-sfx::after{content:attr(data-s);position:absolute;right:9px;top:0;line-height:36px;font-size:12.5px;color:var(--color-text-secondary);pointer-events:none;}
+.stg-sum .cs-out{background:none;padding:0 2px;line-height:36px;text-align:right;color:var(--color-text-primary);}
+.stg-sum .cs-out.no{color:var(--color-text-tertiary);}
+.stg-sum .cs-lab{font-size:11px;margin:-7px 2px 0;}
+.mf-grid.cs-other{grid-template-columns:1.3fr .8fr 1.5fr 2.4fr;margin-top:16px;}
+.cs-yarncost{display:inline-flex;gap:5px;align-items:baseline;font-size:12px;color:var(--color-text-secondary);}
+.cs-yarncost .cs-lab{margin:0;}.cs-yarncost .cs-out{display:inline;background:none;padding:0;border:none;font-size:13px;color:var(--color-text-primary);}
+.cs-yarncost .cs-out.no{color:var(--color-text-tertiary);}
+.modal-wide .cs-foot{display:block;background:#F7F6FE;padding-top:.7rem;padding-bottom:.8rem;}
+.cs-footnote{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px;}
+.cs-footnote .field-hint{margin:0;}
+.cs-bar{display:flex;align-items:flex-end;gap:18px;}
+.cs-bar .field{margin:0;flex:none;}.cs-bar .field input,.cs-bar .field select{background:var(--color-background-primary);}
+.cs-bar .b-fx{width:84px;}.cs-bar .b-q{width:184px;}
+.cs-bar .cs-out{background:none;padding:0;line-height:36px;}
+.cs-bar .b-big .cs-out{font-size:20px;}
+.cs-bar .b-sm .cs-out{font-size:14px;color:var(--color-text-primary);font-weight:500;}.cs-bar .b-sm .cs-out.no{color:var(--color-text-tertiary);}
+.cs-bar .cs-btns{display:flex;gap:10px;margin-left:auto;}
+.cs-sum{min-width:0;font-size:13px;color:var(--color-text-primary);line-height:1.5;}
 .cs-sum strong{font-weight:600;font-variant-numeric:tabular-nums;}
 .cs-sum .miss{color:#8A4B08;font-size:13px;}
 .cs-sum .sub{font-size:12px;color:var(--color-text-secondary);}
@@ -493,11 +527,22 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .requote-meta{font-size:12px;color:var(--color-text-secondary);margin-top:2px;}
 .requote-act{display:flex;gap:6px;align-items:center;}
 .requote-act input{width:96px;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);}
+@media (max-width:820px){
+  .stg-h{display:none;}
+  .stg{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px;padding:12px 0;}
+  .stg .field>label{position:static;width:auto;height:auto;clip-path:none;overflow:visible;}
+  .stg-n{grid-column:1/5;line-height:24px;}.stg-sum{grid-column:5/-1;grid-row:1;}.stg-sum .cs-out{line-height:24px;font-size:14px;}.stg-sum .cs-lab{margin-top:0;}
+  .stg>.s-fac,.stg>.stg-spec{grid-column:1/-1;}.stg>.s-loss{grid-column:span 2;}.stg>.s-fee{grid-column:span 4;}
+  .cs-sfx::after{display:none;}.cs-sfx input{padding-right:10px;}
+}
 @media (max-width:760px){.cs-build .g{grid-template-columns:repeat(3,minmax(0,1fr));}.cs-build,.cs-hint,.cs-moqedit{margin-left:0;}.cs-hint,.cs-moq{padding-left:0;}}
 @media (max-width:640px){
-  .mf-grid.cs-half,.mf-grid.cs-top{grid-template-columns:repeat(2,minmax(0,1fr));}.cs-top>:last-child{grid-column:1/-1;}.cs-out{font-size:16px;}.field .cs-quote-row select{width:70px;font-size:13px;padding-left:4px;padding-right:0;}.cs-quote-row{gap:4px;}
+  .mf-grid.cs-half,.mf-grid.cs-top,.mf-grid.cs-other{grid-template-columns:repeat(2,minmax(0,1fr));}.cs-top>:nth-child(3),.cs-top>:last-child,.cs-other>:first-child,.cs-other>:last-child{grid-column:1/-1;}.cs-out{font-size:16px;}.field .cs-quote-row select{width:70px;font-size:13px;padding-left:4px;padding-right:0;}.cs-quote-row{gap:4px;}
   .cs-yline{grid-template-columns:62px minmax(0,1fr) 74px 26px;gap:6px;}
-  .cs-foot{flex-wrap:wrap;}.cs-sum{flex:1 0 100%;}.modal-wide .cs-foot button{flex:1;}
+  .cs-bar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px 8px;}
+  .cs-bar .field{width:auto!important;grid-column:span 4;}.cs-bar .b-fx{grid-column:span 3;}.cs-bar .b-q{grid-column:span 6;}.cs-bar .field:nth-child(6){grid-column:span 3;}.cs-bar .field:nth-child(6) .cs-out{line-height:38px;}
+  .cs-bar .cs-btns{grid-column:1/-1;margin:4px 0 0;}.modal-wide .cs-foot .cs-btns button{flex:1;min-width:0;}
+  .cs-bar .b-big .cs-out{font-size:18px;}.cs-bar .cs-out{line-height:26px;}.cs-bar .cs-lab{margin-bottom:0;}
   .ctable .c-hide{display:none;}
   .ctable .c-only{display:block;}
   .view-tabs{overflow-x:auto;}.view-tab{white-space:nowrap;flex:0 0 auto;padding-left:10px;padding-right:10px;}
@@ -1041,78 +1086,76 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
   <div class="modal modal-wide modal-cost">
     <div class="modal-head"><h3 id="cost-modal-title">新增成本表</h3><div class="cs-auto" id="cs-auto-text"></div></div>
     <div class="modal-body">
-      <div class="mf-grid c5 cs-top">
+      <div class="mf-grid cs-top">
         <div class="field"><label for="cs-brand">品牌 *</label><input id="cs-brand" type="text" list="cost-brand-datalist" placeholder="選擇或輸入" oninput="clearCostErr('brand')"><div class="field-err" id="cs-err-brand" style="display:none">請填寫品牌</div></div>
         <div class="field"><label for="cs-article">推廣布號 *</label><input id="cs-article" type="text" placeholder="例：KP-Q87B" oninput="clearCostErr('article')"><div class="field-err" id="cs-err-article" style="display:none">請填寫推廣布號</div></div>
-        <div class="field"><label for="cs-width">幅寬（可裁，吋）</label><input id="cs-width" type="number" min="0" step="any" inputmode="decimal" placeholder="例：48" oninput="recalcCostModal()"></div>
+        <div class="field"><label for="cs-fabric">布種</label><input id="cs-fabric" type="text" placeholder="例：雙面半吃"></div>
+        <div class="field"><label for="cs-width">幅寬（吋）</label><input title="可裁幅寬" id="cs-width" type="number" min="0" step="any" inputmode="decimal" placeholder="例：48" oninput="recalcCostModal()"></div>
         <div class="field"><label for="cs-round">圓碼（g/m²）</label><input id="cs-round" type="number" min="0" step="any" inputmode="decimal" placeholder="例：265" oninput="recalcCostModal()"></div>
         <div class="field"><label for="cs-weight">碼重（g/Y）</label><input id="cs-weight" type="number" min="0" step="any" inputmode="decimal" onblur="if(this.value==='')recalcCostModal()" placeholder="自動換算" title="圓碼 × (幅寬 + 2 吋) 換算成每碼克重，可手動修正" oninput="costWeightManual=this.value!=='';recalcCostModal()"><div class="field-hint" id="cs-weight-hint"></div></div>
       </div>
 
-      <div class="cs-src">胚布來源 <span class="seg" id="cs-source"><button type="button" data-k="knit" onclick="setCostSource('knit')">自織</button><button type="button" data-k="greige" onclick="setCostSource('greige')">購胚</button></span></div>
-      <div class="mf-sec"><span id="cs-yarn-title">紗線</span> <span class="mf-hint" id="cs-yarn-sub"></span></div>
+      <div class="cs-head"><div class="mf-sec" id="cs-yarn-title">紗線</div><span class="seg" role="group" aria-label="胚布來源" id="cs-source"><button type="button" data-k="knit" onclick="setCostSource('knit')">自織</button><button type="button" data-k="greige" onclick="setCostSource('greige')">購胚</button></span><span class="mf-hint" id="cs-yarn-sub"></span></div>
       <div id="cs-yarns"></div>
-      <div class="cs-yarn-foot"><button type="button" class="link-btn" id="cs-add-yarn" onclick="addCostRow()"><i class="ti ti-plus"></i> 加一支紗</button><span class="yarn-total" id="cs-yarn-total"></span></div>
+      <div class="cs-yarn-foot"><button type="button" class="link-btn" id="cs-add-yarn" onclick="addCostRow()"><i class="ti ti-plus"></i> 加一支紗</button><span style="display:inline-flex;gap:16px;align-items:baseline;margin-left:auto"><span class="yarn-total" id="cs-yarn-total"></span><span class="cs-yarncost cs-knit-only"><span class="cs-lab" id="cs-o-yarn-l">紗線成本</span><span class="cs-out" id="cs-o-yarn" aria-labelledby="cs-o-yarn-l">—</span>NT$/kg</span></span></div>
       <div class="cs-moqsum" id="cs-moqsum"></div>
 
-      <div class="mf-sec">工繳與損耗 <span class="mf-hint">沒有就填 0；留空會標示為缺資料</span></div>
-      <div class="mf-grid c4 cs-half">
-        <div class="field cs-knit-only"><label for="cs-knitloss">織損 %</label><input id="cs-knitloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：3" oninput="recalcCostModal()"></div>
-        <div class="field cs-knit-only"><label for="cs-knitfee">織工（NT/kg）</label><input id="cs-knitfee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：95" oninput="recalcCostModal()"></div>
-        <div class="field"><label for="cs-dyeloss">染損 %</label><input id="cs-dyeloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8" oninput="recalcCostModal()"></div>
-        <div class="field"><label for="cs-dyefee" id="cs-dyefee-l">染工（NT/kg）</label><div class="cs-fee"><input id="cs-dyefee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：165" oninput="recalcCostModal()"><span class="seg" id="cs-dyeunit" role="group" aria-label="染工計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('dye','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('dye','yard')">碼</button></span></div><div class="cs-feehint" id="cs-dyefee-h"></div></div>
+      <div class="cs-head"><div class="mf-sec">工段</div><span class="mf-hint">損耗和工繳沒有就填 0；留空會標示為缺資料</span></div>
+      <div class="stg stg-h" aria-hidden="true"><span>工段</span><span>工廠</span><span>規格／流程</span><span>損耗 %</span><span>工繳（NT$）</span><span>累計 NT$/kg</span></div>
+      <div class="stg cs-knit-only">
+        <div class="stg-n">織造</div>
+        <div class="field s-fac"><label for="cs-knitter">織廠</label><input id="cs-knitter" type="text" list="cost-knitter-datalist" placeholder="織廠"></div>
+        <div class="stg-spec"><div class="field"><label for="cs-gauge">針數</label><div class="cs-sfx" data-s="針"><input id="cs-gauge" type="text" placeholder="針數"></div></div><div class="field"><label for="cs-dia">筒徑／剖幅</label><div class="cs-sfx" data-s="吋"><input id="cs-dia" type="text" placeholder="筒徑"></div></div><div class="field"><label for="cs-feeders">口數</label><div class="cs-sfx" data-s="口"><input id="cs-feeders" type="text" placeholder="口數"></div></div></div>
+        <div class="field s-loss"><label for="cs-knitloss">織損 %</label><input id="cs-knitloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：3" oninput="recalcCostModal()"></div>
+        <div class="field s-fee"><label for="cs-knitfee">織工（NT$/kg）</label><div class="cs-fee"><input id="cs-knitfee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：95" oninput="recalcCostModal()"><span class="cs-perkg">／公斤</span></div></div>
+        <div class="stg-sum"><div class="cs-out" id="cs-o-greige" aria-label="胚布成本（NT$/kg）">—</div><div class="cs-lab">胚布成本</div></div>
       </div>
+      <div class="stg">
+        <div class="stg-n">染整</div>
+        <div class="field s-fac"><label for="cs-dyehouse">染整廠</label><input id="cs-dyehouse" type="text" list="cost-dyehouse-datalist" placeholder="染整廠"></div>
+        <div class="stg-spec two"><div class="field"><label for="cs-dyemethod">染法</label><input title="Dye method" id="cs-dyemethod" type="text" placeholder="P/D"></div><div class="field"><label for="cs-dyeflow">流程</label><input id="cs-dyeflow" type="text" placeholder="例：縮練-胚定-染色-定型"></div></div>
+        <div class="field s-loss"><label for="cs-dyeloss">染損 %</label><input id="cs-dyeloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8" oninput="recalcCostModal()"></div>
+        <div class="field s-fee"><label for="cs-dyefee" id="cs-dyefee-l">染工（NT/kg）</label><div class="cs-fee"><input id="cs-dyefee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：165" oninput="recalcCostModal()"><span class="seg" id="cs-dyeunit" role="group" aria-label="染工計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('dye','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('dye','yard')">碼</button></span></div><div class="cs-feehint" id="cs-dyefee-h"></div></div>
+        <div class="stg-sum"><div class="cs-out" id="cs-o-dye" aria-label="染整後累計成本（NT$/kg）">—</div></div>
+      </div>
+      <div class="stg" id="cs-stg-p3" style="display:none">
+        <div class="stg-n">後加工 1<button type="button" class="log-icon-btn" aria-label="移除後加工 1" title="移除" onclick="removeFinish('p3')"><i class="ti ti-x"></i></button></div>
+        <div class="field s-fac"><label for="cs-finhouse">後加工廠</label><input id="cs-finhouse" type="text" list="cost-finhouse-datalist" placeholder="後加工廠"></div>
+        <div class="stg-spec one"><div class="field"><label for="cs-finflow">後加流程</label><input id="cs-finflow" type="text" placeholder="例：貼膜、印花、刷毛"></div></div>
+        <div class="field s-loss"><label for="cs-p3loss">損耗 %</label><input id="cs-p3loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
+        <div class="field s-fee"><label for="cs-p3fee" id="cs-p3fee-l">後加工 1 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p3fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p3unit" role="group" aria-label="後加工 1 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p3','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p3','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p3fee-h"></div></div>
+        <div class="stg-sum"><div class="cs-out" id="cs-o-p3" aria-label="後加工 1 後累計成本（NT$/kg）">—</div></div>
+      </div>
+      <div class="stg" id="cs-stg-p4" style="display:none">
+        <div class="stg-n">後加工 2<button type="button" class="log-icon-btn" aria-label="移除後加工 2" title="移除" onclick="removeFinish('p4')"><i class="ti ti-x"></i></button></div>
+        <div class="field s-fac"><label for="cs-fin2house">後加工廠</label><input id="cs-fin2house" type="text" list="cost-finhouse-datalist" placeholder="後加工廠"></div>
+        <div class="stg-spec one"><div class="field"><label for="cs-fin2flow">後加流程</label><input id="cs-fin2flow" type="text" placeholder="例：貼膜、印花、刷毛"></div></div>
+        <div class="field s-loss"><label for="cs-p4loss">損耗 %</label><input id="cs-p4loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
+        <div class="field s-fee"><label for="cs-p4fee" id="cs-p4fee-l">後加工 2 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p4fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p4unit" role="group" aria-label="後加工 2 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p4','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p4','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p4fee-h"></div></div>
+        <div class="stg-sum"><div class="cs-out" id="cs-o-p4" aria-label="後加工 2 後累計成本（NT$/kg）">—</div></div>
+      </div>
+      <div class="cs-yarn-foot"><button type="button" class="link-btn" id="cs-add-fin" onclick="addFinish()"><i class="ti ti-plus"></i> 加一道後加工</button></div>
 
-      <button type="button" class="ymore-toggle" id="cs-more-toggle" onclick="setCostMore()"><i class="ti ti-chevron-down"></i> <span></span></button>
-      <div id="cs-more" style="display:none">
-        <div class="field"><label for="cs-dev">連結開發項目</label><select id="cs-dev" onchange="onCostDevPicked()"></select><div class="field-hint">選了之後，空白的品牌、布號、幅寬（CW）、圓碼（GSM）、針數、工廠與紗線會自動帶入</div></div>
-        <div class="mf-grid c2">
-          <div class="field"><label for="cs-season">備註／季節</label><input id="cs-season" type="text" placeholder="例：FW27"></div>
-          <div class="field"><label for="cs-fabric">布種</label><input id="cs-fabric" type="text" placeholder="例：雙面半吃"></div>
-        </div>
+      <div class="mf-grid cs-other">
+        <div class="field"><label for="cs-dev">連結開發項目</label><select id="cs-dev" onchange="onCostDevPicked()"></select><div class="field-hint">選了會自動帶入空白的欄位</div></div>
+        <div class="field"><label for="cs-season">備註／季節</label><input id="cs-season" type="text" placeholder="例：FW27"></div>
         <div class="field"><label for="cs-comp">推廣成份</label><input id="cs-comp" type="text" placeholder="例：71% Nylon 29% Spandex"></div>
-        <div class="mf-grid c4">
-          <div class="field"><label for="cs-knitter">織廠</label><input id="cs-knitter" type="text" list="cost-knitter-datalist" placeholder="例：斗六"></div>
-          <div class="field"><label for="cs-gauge">針數</label><input id="cs-gauge" type="text" placeholder="例：32"></div>
-          <div class="field"><label for="cs-dia">筒徑／剖幅</label><input id="cs-dia" type="text" placeholder="例：34"></div>
-          <div class="field"><label for="cs-feeders">口數</label><input id="cs-feeders" type="text" placeholder="例：96"></div>
-        </div>
-        <div class="mf-grid c3">
-          <div class="field"><label for="cs-dyehouse">染整廠</label><input id="cs-dyehouse" type="text" list="cost-dyehouse-datalist" placeholder="例：和美"></div>
-          <div class="field"><label for="cs-dyemethod">Dye method</label><input id="cs-dyemethod" type="text" placeholder="例：P/D"></div>
-          <div class="field"><label for="cs-dyeflow">流程</label><input id="cs-dyeflow" type="text" placeholder="例：縮練-胚定-染色-定型"></div>
-        </div>
-        <div class="mf-grid c2">
-          <div class="field"><label for="cs-finhouse">後加工廠</label><input id="cs-finhouse" type="text" list="cost-finhouse-datalist"></div>
-          <div class="field"><label for="cs-finflow">後加流程</label><input id="cs-finflow" type="text"></div>
-        </div>
-        <div class="mf-grid c4 cs-half">
-          <div class="field"><label for="cs-p3loss">工段3 損耗 %</label><input id="cs-p3loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
-          <div class="field"><label for="cs-p3fee" id="cs-p3fee-l">工段3 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p3fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p3unit" role="group" aria-label="工段3 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p3','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p3','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p3fee-h"></div></div>
-          <div class="field"><label for="cs-p4loss">工段4 損耗 %</label><input id="cs-p4loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
-          <div class="field"><label for="cs-p4fee" id="cs-p4fee-l">工段4 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p4fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p4unit" role="group" aria-label="工段4 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p4','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p4','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p4fee-h"></div></div>
-        </div>
-        <div class="field"><label for="cs-note">其他備註</label><input id="cs-note" type="text"></div>
+        <div class="field"><label for="cs-note">其他備註</label><input id="cs-note" type="text" placeholder=""></div>
       </div>
-      <div class="mf-sec">成本與報價 <span class="mf-hint">紫底為自動計算</span></div>
-      <div class="mf-grid c4 cs-half" id="cs-costs">
-        <div class="field cs-knit-only"><div class="cs-lab" id="cs-o-yarn-l">紗線成本（NT$/kg）</div><div class="cs-out" id="cs-o-yarn" aria-labelledby="cs-o-yarn-l">—</div></div>
-        <div class="field"><div class="cs-lab" id="cs-o-greige-l">胚布成本（NT$/kg）</div><div class="cs-out" id="cs-o-greige" aria-labelledby="cs-o-greige-l">—</div></div>
-        <div class="field"><div class="cs-lab" id="cs-o-kg-l">成品成本（NT$/kg）</div><div class="cs-out" id="cs-o-kg" aria-labelledby="cs-o-kg-l">—</div></div>
-        <div class="field"><div class="cs-lab" id="cs-o-yard-l">成品成本（NT$/碼）</div><div class="cs-out" id="cs-o-yard" aria-labelledby="cs-o-yard-l">—</div></div>
-        <div class="field"><label for="cs-fx">匯率（NT$/US$）</label><input id="cs-fx" type="number" min="0" step="any" inputmode="decimal" placeholder="例：31" oninput="paintFxHint();recalcCostModal()"></div>
-        <div class="field"><div class="cs-lab" id="cs-o-usd-l">成品成本（US$/碼）</div><div class="cs-out" id="cs-o-usd" aria-labelledby="cs-o-usd-l">—</div></div>
-        <div class="field"><label for="cs-quote">報價（US$）</label><div class="cs-quote-row"><input id="cs-quote" type="number" min="0" step="any" inputmode="decimal" placeholder="8.5" oninput="recalcCostModal()"><select id="cs-basis" aria-label="報價單位" onchange="recalcCostModal()"><option value="yard">每碼</option><option value="meter">每米</option></select></div></div>
-        <div class="field"><div class="cs-lab" id="cs-o-margin-l">利潤</div><div class="cs-out" id="cs-o-margin" aria-labelledby="cs-o-margin-l">—</div></div>
-      </div>
-      <div class="field-hint cs-fxnote" id="cs-fx-hint"></div>
       <datalist id="cost-brand-datalist"></datalist><datalist id="cost-supplier-datalist"></datalist><datalist id="cost-greige-datalist"></datalist>
       <datalist id="cost-knitter-datalist"></datalist><datalist id="cost-dyehouse-datalist"></datalist><datalist id="cost-finhouse-datalist"></datalist>
     </div>
     <div class="modal-btns modal-foot cs-foot">
-      <div class="cs-sum" id="cs-sum" aria-live="polite"></div>
-      <button class="btn-cancel" onclick="closeCostModal()">取消</button>
-      <button class="btn-confirm" id="cs-save-btn" onclick="saveCost()">儲存</button>
+      <div class="cs-footnote"><div class="cs-sum" id="cs-sum" aria-live="polite"></div><div class="field-hint cs-fxnote" id="cs-fx-hint"></div></div>
+      <div class="cs-bar" id="cs-costs">
+        <div class="field b-sm"><div class="cs-lab" id="cs-o-kg-l">成品成本 NT$/kg</div><div class="cs-out" id="cs-o-kg" aria-labelledby="cs-o-kg-l">—</div></div>
+        <div class="field b-sm"><div class="cs-lab" id="cs-o-yard-l">成品成本 NT$/碼</div><div class="cs-out" id="cs-o-yard" aria-labelledby="cs-o-yard-l">—</div></div>
+        <div class="field b-big"><div class="cs-lab" id="cs-o-usd-l">成本 US$/碼</div><div class="cs-out" id="cs-o-usd" aria-labelledby="cs-o-usd-l">—</div></div>
+        <div class="field b-fx"><label for="cs-fx">匯率</label><input id="cs-fx" type="number" min="0" step="any" inputmode="decimal" placeholder="例：31" oninput="paintFxHint();recalcCostModal()"></div>
+        <div class="field b-q"><label for="cs-quote">報價（US$）</label><div class="cs-quote-row"><input id="cs-quote" type="number" min="0" step="any" inputmode="decimal" placeholder="8.5" oninput="recalcCostModal()"><select id="cs-basis" aria-label="報價單位" onchange="recalcCostModal()"><option value="yard">每碼</option><option value="meter">每米</option></select></div></div>
+        <div class="field b-big"><div class="cs-lab" id="cs-o-margin-l">利潤</div><div class="cs-out" id="cs-o-margin" aria-labelledby="cs-o-margin-l">—</div></div>
+        <div class="cs-btns"><button class="btn-cancel" onclick="closeCostModal()">取消</button><button class="btn-confirm" id="cs-save-btn" onclick="saveCost()">儲存</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -3373,7 +3416,7 @@ function costMoqSummary(s){
 /* ── 工繳計價單位 ──
    按碼計價時保留廠商原報價（dyeFeeY／p3FeeY／p4FeeY，NT/碼），並依碼重換算成 NT/kg 存在 dyeFee／p3Fee／p4Fee；
    計算一律由原報價重算，碼重改變時會跟著更新。碼價以該工段加工後的碼數計，和公斤工繳加在損耗之後的算法一致 */
-const FEE_STAGES=[['dye','染工','染整'],['p3','工段3 工繳','工段3'],['p4','工段4 工繳','工段4']];
+const FEE_STAGES=[['dye','染工','染整'],['p3','後加工 1 工繳','後加工1'],['p4','後加工 2 工繳','後加工2']];
 const isYardFee=(s,k)=>s[k+'Unit']==='yard'&&cHas(s[k+'FeeY']);
 function feeKg(s,k){return isYardFee(s,k)?(cNum(s.weight)>0?cNum(s[k+'FeeY'])/cNum(s.weight)*1000:0):cNum(s[k+'Fee']);}
 const hasFee=(s,k)=>cHas(s[k+'Fee'])||isYardFee(s,k);
@@ -3409,14 +3452,15 @@ function roundCalc(c){const o={};Object.keys(c).forEach(k=>{o[k]=(c[k]==null||!i
 let costLoadError='',costLoaded=false;
 let costList=[],costRef=null,unsubscribeCost=null,editingCostId=null,openCostKey=null,openCostId=null,costRows=[],costRequoteOpen=false,costSaving=false,costMenu={i:-1,items:[],on:0};
 let costSort={key:'date',dir:-1};
-let feeUnit={dye:'kg',p3:'kg',p4:'kg'};
+let feeUnit={dye:'kg',p3:'kg',p4:'kg'},finCount=0;
 let costSource='knit',costStash={},costBackRef=null;
 // 報價日期＝建立當天、負責助理＝登入的人，由系統記錄；編輯舊報價時沿用原本的
 let costAuto={date:'',assistant:''},costWeightManual=false;
 const activeCostFlags=new Set();
 const COST_FLAGS=[['missing','缺資料'],['expired','紗價已過期'],['soon','紗價 '+YARN_EXPIRING_DAYS+' 天內到期'],['changed','紗價已更新'],['stale','沿用過期紗價']];
-const COST_FIELDS=[['cs-brand','brand'],['cs-season','season'],['cs-article','article'],['cs-fabric','fabricType'],['cs-width','width'],['cs-weight','weight'],['cs-round','roundYard'],['cs-comp','promoComp'],['cs-knitter','knitFactory'],['cs-gauge','gauge'],['cs-dia','diameter'],['cs-feeders','feeders'],['cs-dyemethod','dyeMethod'],['cs-dyehouse','dyeFactory'],['cs-dyeflow','dyeFlow'],['cs-finhouse','finishFactory'],['cs-finflow','finishFlow'],['cs-knitloss','knitLoss'],['cs-knitfee','knitFee'],['cs-dyeloss','dyeLoss'],['cs-dyefee','dyeFee'],['cs-p3loss','p3Loss'],['cs-p3fee','p3Fee'],['cs-p4loss','p4Loss'],['cs-p4fee','p4Fee'],['cs-fx','fxRate'],['cs-quote','quote'],['cs-note','note']];
-const COST_MORE_KEYS=['season','fabricType','promoComp','knitFactory','gauge','diameter','feeders','dyeMethod','dyeFactory','dyeFlow','finishFactory','finishFlow','p3Loss','p3Fee','p3FeeY','p4Loss','p4Fee','p4FeeY','note','devItemId'];
+const COST_FIELDS=[['cs-brand','brand'],['cs-season','season'],['cs-article','article'],['cs-fabric','fabricType'],['cs-width','width'],['cs-weight','weight'],['cs-round','roundYard'],['cs-comp','promoComp'],['cs-knitter','knitFactory'],['cs-gauge','gauge'],['cs-dia','diameter'],['cs-feeders','feeders'],['cs-dyemethod','dyeMethod'],['cs-dyehouse','dyeFactory'],['cs-dyeflow','dyeFlow'],['cs-finhouse','finishFactory'],['cs-finflow','finishFlow'],['cs-fin2house','finish2Factory'],['cs-fin2flow','finish2Flow'],['cs-knitloss','knitLoss'],['cs-knitfee','knitFee'],['cs-dyeloss','dyeLoss'],['cs-dyefee','dyeFee'],['cs-p3loss','p3Loss'],['cs-p3fee','p3Fee'],['cs-p4loss','p4Loss'],['cs-p4fee','p4Fee'],['cs-fx','fxRate'],['cs-quote','quote'],['cs-note','note']];
+// 後加工兩道：沒有資料的那一道不顯示，按「加一道後加工」才出現
+const FIN_STAGES={p3:{f:['cs-finhouse','cs-finflow','cs-p3loss','cs-p3fee'],k:['finishFactory','finishFlow','p3Loss','p3Fee','p3FeeY']},p4:{f:['cs-fin2house','cs-fin2flow','cs-p4loss','cs-p4fee'],k:['finish2Factory','finish2Flow','p4Loss','p4Fee','p4FeeY']}};
 const COST_NUM_KEYS=['width','roundYard','weight','knitLoss','knitFee','dyeLoss','dyeFee','p3Loss','p3Fee','p4Loss','p4Fee','fxRate','quote'];
 
 function normalizeCost(s){return {...s,yarnRows:Array.isArray(s.yarnRows)?s.yarnRows:[],basis:s.basis==='meter'?'meter':'yard'};}
@@ -3472,7 +3516,7 @@ function filteredCostGroups(){
     if(asst&&s.assistant!==asst)return false;
     if(source&&(source==='greige')!==isGreigeCost(s))return false;
     if(activeCostFlags.size){const f=costFlagsOf(s);if(![...activeCostFlags].some(k=>f[k]>0))return false;}
-    if(terms.length){const hay=g.items.map(x=>[x.article,x.fabricType,x.brand,x.season,x.promoComp,x.knitFactory,x.dyeFactory,x.finishFactory,x.note,displayName(x.assistant),costYarnSummary(x)].join(' ')).join(' ').toLowerCase();if(!terms.every(t=>hay.includes(t)))return false;}
+    if(terms.length){const hay=g.items.map(x=>[x.article,x.fabricType,x.brand,x.season,x.promoComp,x.knitFactory,x.dyeFactory,x.finishFactory,x.finish2Factory,x.finishFlow,x.finish2Flow,x.note,displayName(x.assistant),costYarnSummary(x)].join(' ')).join(' ').toLowerCase();if(!terms.every(t=>hay.includes(t)))return false;}
     return true;
   });
   const f=COST_SORTERS[costSort.key];
@@ -3503,11 +3547,11 @@ function costBodyHTML(g){
   const hist=g.items.length>1?`<div class="section-label" style="margin-top:0">歷次報價</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th>報價日期</th><th class="num">成本 US/Y</th><th class="num">報價 US/Y</th><th class="num">利潤</th><th class="num">匯率</th><th>助理</th><th>狀態</th></tr></thead><tbody>${g.items.map((v,i)=>{const x=costFigures(v);return `<tr class="pick${v.id===s.id?' cur':''}" onclick="showCostQuote('${v.id}')"><td class="nw">${escHtml(v.quoteDate||'—')}</td><td class="num">${x.cost}</td><td class="num">${x.quote}</td><td class="num">${x.margin}</td><td class="num">${trimNum(v.fxRate)||'—'}</td><td>${escHtml(displayName(v.assistant))}</td><td>${costStatusHTML(v,i===0)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const dev=s.devItemId?customers.find(x=>x.id===s.devItemId):null;
   const item=(k,v)=>v!=null&&String(v).trim()?`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`:'';
-  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('胚布來源',gr?'購胚':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
+  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('胚布來源',gr?'購胚':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+item('後加工廠 2',s.finish2Factory)+item('後加流程 2',s.finish2Flow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
   const moqCell=r=>{const m=moqText(rowInfo(r,'moq')),l=leadText(rowInfo(r,'lead')),y=moqYards(s,r);return m||l?[m?escHtml(m)+(y?` <span class="ysub">約 ${fmtYards(y,s.basis==='meter')}</span>`:''):'',escHtml(l)].filter(Boolean).join('<br>'):'<span class="ysub">—</span>';},moqSum=costMoqSummary(s);
   const yarns=s.yarnRows.map(r=>`<tr>${gr?'':`<td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td>`}<td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td><td>${moqCell(r)}</td></tr>`).join('');
   const st=(name,l,f,cum,y)=>`<tr><td>${name}</td><td class="num">${cHas(l)?trimNum(l)+'%':'—'}</td><td class="num">${cHas(f)?fmtN(cNum(f)):'—'}${y?`<div class="ysub">原報價 ${y}</div>`:''}</td><td class="num">${F(cum)}</td></tr>`;
-  const stages=(gr?`<tr><td>購入胚布</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.greige)}</td></tr>`:`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige))+[['dye','染整',c.afterDye],['p3','工段3',c.afterP3],['p4','工段4',c.costKg]].filter(([k])=>k==='dye'||cHas(s[k+'Loss'])||hasFee(s,k)).map(([k,n,v])=>st(n,s[k+'Loss'],isYardFee(s,k)?(cNum(s.weight)>0?feeKg(s,k):''):s[k+'Fee'],v,yardFeeText(s,k))).join('');
+  const stages=(gr?`<tr><td>購入胚布</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.greige)}</td></tr>`:`<tr><td>紗線成本</td><td class="num">—</td><td class="num">—</td><td class="num">${F(c.yarnCost)}</td></tr>`+st('針織（胚價）',s.knitLoss,s.knitFee,c.greige))+[['dye','染整',c.afterDye],['p3','後加工1',c.afterP3],['p4','後加工2',c.costKg]].filter(([k])=>k==='dye'||cHas(s[k+'Loss'])||hasFee(s,k)).map(([k,n,v])=>st(n,s[k+'Loss'],isYardFee(s,k)?(cNum(s.weight)>0?feeKg(s,k):''):s[k+'Fee'],v,yardFeeText(s,k))).join('');
   const sum=`<tr><td>成本</td><td class="num">${F(c.costKg)}</td><td class="num">${F(c.costY)}</td><td class="num">${F(c.costUsdY)}</td><td class="num">${F(c.costUsdM)}</td><td></td></tr><tr><td>報價</td><td></td><td></td><td class="num">${fmtN(c.quoteY)}</td><td class="num">${fmtN(c.quoteM)}</td><td class="num">${bad?'—':fmtPct(c.margin)}</td></tr>`;
   const again=canWriteCost()?`<button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','requote')"><i class="ti ti-refresh"></i> 以最新${gr?'胚價':'紗價'}重新報價</button><button class="btn-edit-c" onclick="openCostModal(null,'${s.id}','copy')"><i class="ti ti-copy"></i> 複製到其他布號</button>`:'';
   const own=canEditCost(s)?`<button class="btn-edit-c" onclick="openCostModal('${s.id}')"><i class="ti ti-edit"></i> 編輯</button><button class="btn-del-c" onclick="deleteCost('${s.id}')"><i class="ti ti-trash"></i> 刪除</button>`:'<span class="ysub"><i class="ti ti-lock"></i> 僅建立者與負責助理可編輯</span>';
@@ -3558,7 +3602,18 @@ function jumpToCost(id){
 /* ── 表單 ── */
 const csEl=id=>document.getElementById(id),csVal=id=>csEl(id).value.trim();
 function clearCostErr(k){csEl('cs-err-'+k).style.display='none';}
-function setCostMore(open){const box=csEl('cs-more');if(open===undefined)open=box.style.display==='none';box.style.display=open?'':'none';const t=csEl('cs-more-toggle');t.querySelector('.ti').className='ti ti-chevron-'+(open?'up':'down');t.querySelector('span').textContent=open?'收合更多欄位':'更多欄位（開發項目、布種、工廠、流程、工段 3／4、備註）';}
+function setFinishCount(n){
+  finCount=n;['p3','p4'].forEach((k,i)=>{csEl('cs-stg-'+k).style.display=n>i?'':'none';});
+  csEl('cs-add-fin').style.display=n>1?'none':'';
+}
+function addFinish(){const k=finCount?'p4':'p3';setFinishCount(finCount+1);recalcCostModal();csEl(FIN_STAGES[k].f[0]).focus();}
+// 移除第一道時，第二道往前遞補
+function removeFinish(k){
+  const A=FIN_STAGES.p3.f,B=FIN_STAGES.p4.f;
+  if(k==='p3'&&finCount>1){A.forEach((id,i)=>{csEl(id).value=csEl(B[i]).value;});feeUnit.p3=feeUnit.p4;}
+  const last=finCount>1?'p4':'p3';FIN_STAGES[last].f.forEach(id=>{csEl(id).value='';});feeUnit[last]='kg';
+  ['p3','p4'].forEach(paintFeeUnit);setFinishCount(finCount-1);recalcCostModal();csEl('cs-add-fin').focus();
+}
 const newCostRow=o=>Object.assign({pct:'',yarnId:null,brand:'',spec:'',name:'',price:'',text:'',build:null,confirmed:false,snap:null,moq:'',lead:'',moqTyped:false,moqOpen:false},o||{});
 const costRowText=r=>[r.brand,r.spec].filter(Boolean).join(' ');
 function costRowFrom(r,useLib,kind){
@@ -3771,9 +3826,10 @@ function recalcCostModal(){
   // 各段成本：只要該段需要的資料齊了就顯示
   const need=[['紗價','紗線比例','胚價'],['織損','織工'],['染損','染工'],['幅寬','圓碼','碼重'],['匯率']],ok=n=>!need.slice(0,n).some(g=>g.some(k=>miss.includes(k)));
   const out=(id,on,txt,neg)=>{const el=csEl(id);el.textContent=on?txt:'—';el.className='cs-out'+(on?(neg?' neg':''):' no');};
-  out('cs-o-yarn',ok(1),fmtN(c.yarnCost));out('cs-o-greige',ok(2),fmtN(c.greige));out('cs-o-kg',ok(3),fmtN(c.costKg));out('cs-o-yard',ok(4),fmtN(c.costY));
-  csEl('cs-o-usd-l').textContent=`成品成本（US$/${u==='M'?'米':'碼'}）`;out('cs-o-usd',ok(5),fmtN(v));out('cs-o-margin',ok(5)&&c.margin!=null,fmtPct(c.margin),c.margin<0);
-  csEl('cs-sum').innerHTML=miss.length?`<span class="miss">缺 ${miss.join('、')}</span><br><span class="sub">可先存檔，補齊後顯示完整成本</span>`:`成本 <strong>US$${fmtN(v)}/${u==='M'?'米':'碼'}</strong>　利潤 <strong${c.margin<0?' style="color:#B3261E"':''}>${c.margin==null?'未填報價':fmtPct(c.margin)}</strong>`;
+  out('cs-o-yarn',ok(1),fmtN(c.yarnCost));out('cs-o-greige',ok(2),fmtN(c.greige));out('cs-o-dye',ok(3),fmtN(c.afterDye));out('cs-o-p3',ok(3),fmtN(c.afterP3));out('cs-o-p4',ok(3),fmtN(c.costKg));out('cs-o-kg',ok(3),fmtN(c.costKg));out('cs-o-yard',ok(4),fmtN(c.costY));
+  csEl('cs-o-usd-l').textContent=`成本 US$/${u==='M'?'米':'碼'}`;out('cs-o-usd',ok(5),fmtN(v));out('cs-o-margin',ok(5)&&c.margin!=null,fmtPct(c.margin),c.margin<0);
+  csEl('cs-sum').classList.toggle('cs-vh',!miss.length);
+  csEl('cs-sum').innerHTML=miss.length?`<span class="miss">缺 ${miss.join('、')}</span> <span class="sub">可先存檔，補齊後顯示完整成本</span>`:`成本 <strong>US$${fmtN(v)}/${u==='M'?'米':'碼'}</strong>　利潤 <strong${c.margin<0?' style="color:#B3261E"':''}>${c.margin==null?'未填報價':fmtPct(c.margin)}</strong>`;
 }
 /* ── 匯率：關務署旬匯率買進價 − 固定扣減數，帶入後可手改（data/fx-customs.json）── */
 const FX_PAGE='https://portal.sw.nat.gov.tw/APGQ/GC331';
@@ -3814,7 +3870,7 @@ function openCostModal(id=null,fromId=null,mode){
   opts('cost-supplier-datalist',new Set([...YARN_BRANDS,...yarnList.filter(y=>!isGreigeItem(y)).map(y=>y.supplier)]));
   opts('cost-greige-datalist',new Set(yarnList.filter(isGreigeItem).map(y=>y.supplier)));
   opts('cost-brand-datalist',new Set([...customers.map(c=>c.brand),...costList.map(s=>s.brand)].map(b=>String(b||'').trim())));
-  [['cost-knitter-datalist','knitFactory','knitter'],['cost-dyehouse-datalist','dyeFactory','dyehouse'],['cost-finhouse-datalist','finishFactory','']].forEach(([dl,k,dk])=>opts(dl,new Set([...costList.map(s=>String(s[k]||'').trim()),...(dk?customers.map(c=>String(c[dk]||'').trim()):[])])));
+  [['cost-knitter-datalist','knitFactory','knitter'],['cost-dyehouse-datalist','dyeFactory','dyehouse'],['cost-finhouse-datalist','finishFactory','']].forEach(([dl,k,dk])=>opts(dl,new Set([...costList.map(s=>String(s[k]||'').trim()),...(k==='finishFactory'?costList.map(s=>String(s.finish2Factory||'').trim()):[]),...(dk?customers.map(c=>String(c[dk]||'').trim()):[])])));
   csEl('cs-dev').innerHTML='<option value="">不連結</option>'+[...customers].sort((a,b)=>String(a.article||'').localeCompare(String(b.article||''))).map(c=>`<option value="${c.id}">${escHtml((c.article||'(無 Article#)')+'｜'+(c.brand||''))}</option>`).join('');
   COST_FIELDS.forEach(([f,k])=>{csEl(f).value=src&&src[k]!=null?src[k]:'';});
   FEE_STAGES.forEach(([k])=>{feeUnit[k]=src&&isYardFee(src,k)?'yard':'kg';if(feeUnit[k]==='yard')csEl('cs-'+k+'fee').value=src[k+'FeeY'];paintFeeUnit(k);});
@@ -3830,7 +3886,8 @@ function openCostModal(id=null,fromId=null,mode){
   if(greigeForm()){csEl('cs-knitloss').value='';csEl('cs-knitfee').value='';}
   costRows=src&&src.yarnRows.length?src.yarnRows.map(r=>costRowFrom(r,mode!=='edit',costSource)):(greigeForm()?[newCostRow({pct:'100'})]:[newCostRow(),newCostRow()]);
   ['brand','article'].forEach(clearCostErr);
-  setCostMore(!!(src&&mode==='edit'&&COST_MORE_KEYS.some(k=>src[k]!==''&&src[k]!=null)));
+  const hasFin=k=>!!src&&FIN_STAGES[k].k.some(x=>String(src[x]==null?'':src[x]).trim()!=='');
+  setFinishCount(hasFin('p4')?2:(hasFin('p3')?1:0));
   csEl('cost-modal-title').textContent={edit:'編輯成本表',requote:`重新報價：${src?src.article:''}（${greigeForm()?'胚價':'紗價'}已換成紗線庫現價）`,copy:'複製成本表（請填新的品牌與布號）',new:'新增成本表'}[mode];
   costSaving=false;csEl('cs-save-btn').disabled=false;
   csEl('cost-modal-bg').style.display='flex';renderCostRows();costRows.forEach((r,i)=>{if(r.build)onCostBuild(i);});recalcCostModal();
@@ -3931,13 +3988,13 @@ function costExportColumns(basis){
     const r=s=>s.yarnRows[i]||{};
     add('pct'+i,'成分'+(i+1),'比例',s=>cHas(r(s).pct)?cNum(r(s).pct)/100:'','0.00%');add('ybrand'+i,'成分'+(i+1),'廠牌',s=>r(s).brand||'');add('yspec'+i,'成分'+(i+1),'成份'+(i+1),s=>r(s).spec||'');add('price'+i,'成分'+(i+1),'紗價',s=>num(r(s).price));
   }
-  add('knitter','織廠','',s=>s.knitFactory||'');add('gauge','針數','',s=>numOrTxt(s.gauge));add('dia','筒徑\n剖幅','',s=>numOrTxt(s.diameter));add('feeders','口數','',s=>numOrTxt(s.feeders));add('dyemethod','Dye method','',s=>s.dyeMethod||'');add('dyehouse','染整廠','',s=>s.dyeFactory||'');add('dyeflow','流程','',s=>s.dyeFlow||'');add('finhouse','後加工廠','',s=>s.finishFactory||'');add('finflow','後加流程','',s=>s.finishFlow||'');
+  add('knitter','織廠','',s=>s.knitFactory||'');add('gauge','針數','',s=>numOrTxt(s.gauge));add('dia','筒徑\n剖幅','',s=>numOrTxt(s.diameter));add('feeders','口數','',s=>numOrTxt(s.feeders));add('dyemethod','Dye method','',s=>s.dyeMethod||'');add('dyehouse','染整廠','',s=>s.dyeFactory||'');add('dyeflow','流程','',s=>s.dyeFlow||'');const two=(a,b)=>s=>[s[a],s[b]].filter(Boolean).join('\n');add('finhouse','後加工廠','',two('finishFactory','finish2Factory'));add('finflow','後加流程','',two('finishFlow','finish2Flow'));
   const loss=k=>s=>cHas(s[k])?cNum(s[k])/100:'';
   add('knitLoss','工段1-針織','織損',loss('knitLoss'),'0%');add('knitFee','工段1-針織','織工',s=>num(s.knitFee));
   add('greige','工段1-針織','胚價',{f:L=>`(((${[0,1,2,3,4].map(i=>`(${L('pct'+i)}*${L('price'+i)})`).join('+')}))/(1-${L('knitLoss')})+${L('knitFee')})`},'0.00');
   add('dyeLoss','工段2-染整','染損',loss('dyeLoss'),'0%');add('dyeFee','工段2-染整','染工',fee('dye'));
-  add('p3Loss','工段3','損耗',loss('p3Loss'),'0%');add('p3Fee','工段3','工繳NTD/KG',fee('p3'));
-  add('p4Loss','工段4','損耗',loss('p4Loss'),'0%');add('p4Fee','工段4','工繳NTD/KG',fee('p4'));
+  add('p3Loss','工段3-後加工1','損耗',loss('p3Loss'),'0%');add('p3Fee','工段3-後加工1','工繳NTD/KG',fee('p3'));
+  add('p4Loss','工段4-後加工2','損耗',loss('p4Loss'),'0%');add('p4Fee','工段4-後加工2','工繳NTD/KG',fee('p4'));
   add('costKg','成本(NT/KG)','',{f:L=>`(((${L('greige')}/(1-${L('dyeLoss')})+${L('dyeFee')})/(1-${L('p3Loss')})+${L('p3Fee')})/(1-${L('p4Loss')})+${L('p4Fee')})`},'0.00');
   add('costY','成本(NT/Y)','',{f:L=>`${L('costKg')}*(${L('weight')}/1000)`},'0.00');
   add('costUsdY','成本(US/Y)','',{f:L=>`${L('costY')}/${L('fx')}`},'0.00');
