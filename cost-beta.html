@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2027-01-02.3">
+<meta name="app-version" content="2027-01-02.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>測試版 Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -1691,15 +1691,18 @@ function renderModalChips(ids){ids.forEach(renderSelectChips);}
 const COMBO_FIELDS={'f-knitter':'knitter','f-dyehouse':'dyehouse'};
 // 廠名統一寫法：簡稱一律換成右邊的名稱；對到兩家以上時請使用者選。開發項目與成本表共用
 const VENDOR_ALIAS={
-  knitter:{'斗圓':['斗六圓編'],'斗六':['斗六圓編','斗六經編'],'和美':['和美經編'],'瑋茂針織':['瑋茂']},
-  dyehouse:{'觀音':['觀音順晉'],'順晉':['斗六順晉','大園順晉','觀音順晉']},
+  knitter:{'斗圓':['斗六圓編'],'斗六':['斗六圓編','斗六經編'],'和美':['和美經編'],'和美針一':['和美經編'],'瑋茂針織':['瑋茂']},
+  dyehouse:{'觀音':['觀音順晉'],'北順':['大園順晉'],'順晉':['斗六順晉','大園順晉','觀音順晉']},
   finisher:{}
 };
+// 這些是染廠，不會出現在織廠清單；填錯欄位時提示移過去
+const DYE_ONLY=['北順','順晉','大園順晉','斗六順晉','觀音順晉'];
+const isDyeOnly=(key,v)=>key==='knitter'&&DYE_ONLY.some(x=>vendorNorm(x)===vendorNorm(v));
 const VENDOR_COST_KEYS={knitter:['knitFactory'],dyehouse:['dyeFactory'],finisher:['finishFactory','finish2Factory']};
 const vendorNorm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
 const vendorAlias=(key,v)=>{const a=VENDOR_ALIAS[key]||{},k=Object.keys(a).find(x=>vendorNorm(x)===vendorNorm(v));return k?a[k]:null;};
 function comboOptions(key){
-  const m=new Map(),add=x=>{const v=String(x==null?'':x).trim();if(v&&!isPlaceholderValue(v)&&!vendorAlias(key,v))m.set(v,(m.get(v)||0)+1);};
+  const m=new Map(),add=x=>{const v=String(x==null?'':x).trim();if(v&&!isPlaceholderValue(v)&&!vendorAlias(key,v)&&!isDyeOnly(key,v))m.set(v,(m.get(v)||0)+1);};
   customers.forEach(c=>add(c[key]));costList.forEach(s=>(VENDOR_COST_KEYS[key]||[]).forEach(k=>add(s[k])));
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant')).map(([v])=>v);
 }
@@ -3619,7 +3622,7 @@ const csEl=id=>document.getElementById(id),csVal=id=>csEl(id).value.trim();
 function clearCostErr(k){csEl('cs-err-'+k).style.display='none';}
 /* ── 廠名檢查：離開欄位時統一寫法；和既有名稱很像就請使用者選，不會自行猜 ── */
 const VENDOR_FIELDS={'cs-knitter':['knitter','織廠'],'cs-dyehouse':['dyehouse','染廠'],'cs-finhouse':['finisher','後加工廠'],'cs-fin2house':['finisher','後加工廠']};
-let vendorKept={};
+let vendorKept={},vendorOrig={};
 function vendorCandidates(key,v){
   const t=vendorNorm(v),al=vendorAlias(key,v);if(al)return al;
   const opts=comboOptions(key);if(opts.some(o=>vendorNorm(o)===t))return [];
@@ -3629,6 +3632,11 @@ function vendorCandidates(key,v){
 function checkVendor(f){
   const [key]=VENDOR_FIELDS[f],el=csEl(f),box=csEl(f+'-v'),raw=el.value.trim();box.className='cs-ven';box.innerHTML='';
   if(!raw)return true;
+  if(isDyeOnly(key,raw)){
+    const cur=csEl('cs-dyehouse').value.trim(),name=(vendorAlias('dyehouse',raw)||[]).length===1?vendorAlias('dyehouse',raw)[0]:cleanVendorName('dyehouse',raw);
+    box.innerHTML=`「${escHtml(raw)}」是染廠`+`<button type="button" onclick="moveToDye()">移到染廠${cur&&vendorNorm(cur)!==vendorNorm(name)?`，取代「${escHtml(cur)}」`:''}</button><button type="button" class="keep" onclick="csEl('cs-knitter').value='';csEl('cs-knitter-v').innerHTML=''">只清空織廠</button>`;
+    return false;
+  }
   const v=cleanVendorName(key,raw),same=comboOptions(key).find(o=>vendorNorm(o)===vendorNorm(v));el.value=same||v;
   if(same||vendorNorm(vendorKept[f])===vendorNorm(v))return true;
   const c=vendorCandidates(key,v);if(!c.length)return true;
@@ -3636,6 +3644,7 @@ function checkVendor(f){
   box.innerHTML='請選統一寫法：'+c.map(x=>`<button type="button" data-v="${escHtml(x)}" onclick="pickVendor('${f}',this.dataset.v)">${escHtml(x)}</button>`).join('')+(vendorAlias(key,v)?'':`<button type="button" class="keep" onclick="keepVendor('${f}')">不是，這是另一家</button>`);
   return false;
 }
+function moveToDye(){const v=csEl('cs-knitter').value;csEl('cs-knitter').value='';csEl('cs-knitter-v').innerHTML='';csEl('cs-dyehouse').value=v;checkVendor('cs-dyehouse');csEl('cs-dyehouse').focus();}
 function pickVendor(f,v){csEl(f).value=v;csEl(f+'-v').innerHTML='';csEl(f).focus();}
 function keepVendor(f){vendorKept[f]=csEl(f).value.trim();csEl(f+'-v').innerHTML='';csEl(f).focus();}
 function setFinishCount(n){
@@ -3908,7 +3917,7 @@ function openCostModal(id=null,fromId=null,mode){
   opts('cost-greige-datalist',new Set(yarnList.filter(isGreigeItem).map(y=>y.supplier)));
   opts('cost-brand-datalist',new Set([...customers.map(c=>c.brand),...costList.map(s=>s.brand)].map(b=>String(b||'').trim())));
   [['cost-knitter-datalist','knitter'],['cost-dyehouse-datalist','dyehouse'],['cost-finhouse-datalist','finisher']].forEach(([dl,k])=>opts(dl,new Set(comboOptions(k))));
-  vendorKept={};Object.keys(VENDOR_FIELDS).forEach(f=>{csEl(f+'-v').innerHTML='';});
+  vendorKept={};vendorOrig={};Object.keys(VENDOR_FIELDS).forEach(f=>{csEl(f+'-v').innerHTML='';vendorOrig[f]=mode==='edit'?String(src[COST_FIELDS.find(x=>x[0]===f)[1]]||'').trim():'';});
   csEl('cs-dev').innerHTML='<option value="">不連結</option>'+[...customers].sort((a,b)=>String(a.article||'').localeCompare(String(b.article||''))).map(c=>`<option value="${c.id}">${escHtml((c.article||'(無 Article#)')+'｜'+(c.brand||''))}</option>`).join('');
   COST_FIELDS.forEach(([f,k])=>{csEl(f).value=src&&src[k]!=null?src[k]:'';});
   FEE_STAGES.forEach(([k])=>{feeUnit[k]=src&&isYardFee(src,k)?'yard':'kg';if(feeUnit[k]==='yard')csEl('cs-'+k+'fee').value=src[k+'FeeY'];paintFeeUnit(k);});
@@ -3953,7 +3962,7 @@ function saveCost(){
   const existing=editingCostId?costList.find(x=>x.id===editingCostId):null;
   if(!canWriteCost()||(editingCostId&&(!existing||!canEditCost(existing)))){showToast('✗ 沒有權限儲存這張成本表');return;}
   costRows.forEach((r,i)=>{if(!r.yarnId&&!r.build&&r.text.trim())onCostYarnBlur(i);});
-  const badV=Object.keys(VENDOR_FIELDS).filter(f=>!(greigeForm()&&f==='cs-knitter')&&!checkVendor(f))[0];
+  const badV=Object.keys(VENDOR_FIELDS).filter(f=>!(greigeForm()&&f==='cs-knitter')&&!checkVendor(f)&&csEl(f).value.trim()!==vendorOrig[f])[0];
   const d=readCostForm();let first=null;
   [['brand','cs-brand'],['article','cs-article']].forEach(([k,id])=>{if(!d[k]){csEl('cs-err-'+k).style.display='block';first=first||id;}});
   if(first){csEl(first).focus();showToast('請填寫品牌與推廣布號');return;}
