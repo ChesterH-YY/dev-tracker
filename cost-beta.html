@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2027-01-02.2">
+<meta name="app-version" content="2027-01-02.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>測試版 Development Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
@@ -457,6 +457,11 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
 .cs-fxnote{margin-top:-2px;}
 .mf-grid.cs-top{grid-template-columns:1.1fr 1.2fr 1.9fr repeat(3,minmax(0,.85fr));}
 .modal.modal-cost{width:1040px;max-width:95vw;max-height:94vh;}
+.cs-ven{font-size:12px;line-height:1.7;color:#8A4B08;margin-top:4px;}
+.cs-ven:empty{display:none;}
+.cs-ven.done{color:#3C3489;}
+.cs-ven button{display:block;border:none;background:none;padding:0;font:inherit;color:#3C3489;font-weight:600;cursor:pointer;text-align:left;}
+.cs-ven button.keep{color:var(--color-text-secondary);font-weight:400;}
 .cs-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .cs-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px;}
 .cs-head .mf-sec{margin:0;padding:0;border:none;font-size:14px;color:var(--color-text-primary);}
@@ -1104,7 +1109,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       <div class="stg stg-h" aria-hidden="true"><span>工段</span><span>工廠</span><span>規格／流程</span><span>損耗 %</span><span>工繳（NT$）</span><span>累計 NT$/kg</span></div>
       <div class="stg cs-knit-only">
         <div class="stg-n">織造</div>
-        <div class="field s-fac"><label for="cs-knitter">織廠</label><input id="cs-knitter" type="text" list="cost-knitter-datalist" placeholder="織廠"></div>
+        <div class="field s-fac"><label for="cs-knitter">織廠</label><input id="cs-knitter" type="text" list="cost-knitter-datalist" placeholder="織廠" onchange="checkVendor('cs-knitter')"><div class="cs-ven" id="cs-knitter-v" aria-live="polite"></div></div>
         <div class="stg-spec"><div class="field"><label for="cs-gauge">針數</label><div class="cs-sfx" data-s="針"><input id="cs-gauge" type="text" placeholder="針數"></div></div><div class="field"><label for="cs-dia">筒徑／剖幅</label><div class="cs-sfx" data-s="吋"><input id="cs-dia" type="text" placeholder="筒徑"></div></div><div class="field"><label for="cs-feeders">口數</label><div class="cs-sfx" data-s="口"><input id="cs-feeders" type="text" placeholder="口數"></div></div></div>
         <div class="field s-loss"><label for="cs-knitloss">織損 %</label><input id="cs-knitloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：3" oninput="recalcCostModal()"></div>
         <div class="field s-fee"><label for="cs-knitfee">織工（NT$/kg）</label><div class="cs-fee"><input id="cs-knitfee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：95" oninput="recalcCostModal()"><span class="cs-perkg">／公斤</span></div></div>
@@ -1112,7 +1117,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       </div>
       <div class="stg">
         <div class="stg-n">染整</div>
-        <div class="field s-fac"><label for="cs-dyehouse">染整廠</label><input id="cs-dyehouse" type="text" list="cost-dyehouse-datalist" placeholder="染整廠"></div>
+        <div class="field s-fac"><label for="cs-dyehouse">染廠</label><input id="cs-dyehouse" type="text" list="cost-dyehouse-datalist" placeholder="染廠" onchange="checkVendor('cs-dyehouse')"><div class="cs-ven" id="cs-dyehouse-v" aria-live="polite"></div></div>
         <div class="stg-spec two"><div class="field"><label for="cs-dyemethod">染法</label><input title="Dye method" id="cs-dyemethod" type="text" placeholder="P/D"></div><div class="field"><label for="cs-dyeflow">流程</label><input id="cs-dyeflow" type="text" placeholder="例：縮練-胚定-染色-定型"></div></div>
         <div class="field s-loss"><label for="cs-dyeloss">染損 %</label><input id="cs-dyeloss" type="number" min="0" step="any" inputmode="decimal" placeholder="例：8" oninput="recalcCostModal()"></div>
         <div class="field s-fee"><label for="cs-dyefee" id="cs-dyefee-l">染工（NT/kg）</label><div class="cs-fee"><input id="cs-dyefee" type="number" min="0" step="any" inputmode="decimal" placeholder="例：165" oninput="recalcCostModal()"><span class="seg" id="cs-dyeunit" role="group" aria-label="染工計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('dye','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('dye','yard')">碼</button></span></div><div class="cs-feehint" id="cs-dyefee-h"></div></div>
@@ -1120,7 +1125,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       </div>
       <div class="stg" id="cs-stg-p3" style="display:none">
         <div class="stg-n">後加工 1<button type="button" class="log-icon-btn" aria-label="移除後加工 1" title="移除" onclick="removeFinish('p3')"><i class="ti ti-x"></i></button></div>
-        <div class="field s-fac"><label for="cs-finhouse">後加工廠</label><input id="cs-finhouse" type="text" list="cost-finhouse-datalist" placeholder="後加工廠"></div>
+        <div class="field s-fac"><label for="cs-finhouse">後加工廠</label><input id="cs-finhouse" type="text" list="cost-finhouse-datalist" placeholder="後加工廠" onchange="checkVendor('cs-finhouse')"><div class="cs-ven" id="cs-finhouse-v" aria-live="polite"></div></div>
         <div class="stg-spec one"><div class="field"><label for="cs-finflow">後加流程</label><input id="cs-finflow" type="text" placeholder="例：貼膜、印花、刷毛"></div></div>
         <div class="field s-loss"><label for="cs-p3loss">損耗 %</label><input id="cs-p3loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
         <div class="field s-fee"><label for="cs-p3fee" id="cs-p3fee-l">後加工 1 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p3fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p3unit" role="group" aria-label="後加工 1 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p3','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p3','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p3fee-h"></div></div>
@@ -1128,7 +1133,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);c
       </div>
       <div class="stg" id="cs-stg-p4" style="display:none">
         <div class="stg-n">後加工 2<button type="button" class="log-icon-btn" aria-label="移除後加工 2" title="移除" onclick="removeFinish('p4')"><i class="ti ti-x"></i></button></div>
-        <div class="field s-fac"><label for="cs-fin2house">後加工廠</label><input id="cs-fin2house" type="text" list="cost-finhouse-datalist" placeholder="後加工廠"></div>
+        <div class="field s-fac"><label for="cs-fin2house">後加工廠</label><input id="cs-fin2house" type="text" list="cost-finhouse-datalist" placeholder="後加工廠" onchange="checkVendor('cs-fin2house')"><div class="cs-ven" id="cs-fin2house-v" aria-live="polite"></div></div>
         <div class="stg-spec one"><div class="field"><label for="cs-fin2flow">後加流程</label><input id="cs-fin2flow" type="text" placeholder="例：貼膜、印花、刷毛"></div></div>
         <div class="field s-loss"><label for="cs-p4loss">損耗 %</label><input id="cs-p4loss" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"></div>
         <div class="field s-fee"><label for="cs-p4fee" id="cs-p4fee-l">後加工 2 工繳（NT/kg）</label><div class="cs-fee"><input id="cs-p4fee" type="number" min="0" step="any" inputmode="decimal" oninput="recalcCostModal()"><span class="seg" id="cs-p4unit" role="group" aria-label="後加工 2 工繳計價單位"><button type="button" data-u="kg" onclick="setFeeUnit('p4','kg')">公斤</button><button type="button" data-u="yard" onclick="setFeeUnit('p4','yard')">碼</button></span></div><div class="cs-feehint" id="cs-p4fee-h"></div></div>
@@ -1684,9 +1689,18 @@ function renderModalChips(ids){ids.forEach(renderSelectChips);}
 /* 織廠／染廠：從既有紀錄產生下拉選單，避免同一家廠寫成不同名字；
    真正存檔的值仍在原本的 input（#f-knitter / #f-dyehouse），選「新增其他」時才顯示 */
 const COMBO_FIELDS={'f-knitter':'knitter','f-dyehouse':'dyehouse'};
+// 廠名統一寫法：簡稱一律換成右邊的名稱；對到兩家以上時請使用者選。開發項目與成本表共用
+const VENDOR_ALIAS={
+  knitter:{'斗圓':['斗六圓編'],'斗六':['斗六圓編','斗六經編'],'和美':['和美經編'],'瑋茂針織':['瑋茂']},
+  dyehouse:{'觀音':['觀音順晉'],'順晉':['斗六順晉','大園順晉','觀音順晉']},
+  finisher:{}
+};
+const VENDOR_COST_KEYS={knitter:['knitFactory'],dyehouse:['dyeFactory'],finisher:['finishFactory','finish2Factory']};
+const vendorNorm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+const vendorAlias=(key,v)=>{const a=VENDOR_ALIAS[key]||{},k=Object.keys(a).find(x=>vendorNorm(x)===vendorNorm(v));return k?a[k]:null;};
 function comboOptions(key){
-  const m=new Map();
-  customers.forEach(c=>{const v=String(c[key]==null?'':c[key]).trim();if(v&&!isPlaceholderValue(v))m.set(v,(m.get(v)||0)+1);});
+  const m=new Map(),add=x=>{const v=String(x==null?'':x).trim();if(v&&!isPlaceholderValue(v)&&!vendorAlias(key,v))m.set(v,(m.get(v)||0)+1);};
+  customers.forEach(c=>add(c[key]));costList.forEach(s=>(VENDOR_COST_KEYS[key]||[]).forEach(k=>add(s[k])));
   return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant')).map(([v])=>v);
 }
 function syncCombo(id){
@@ -1730,6 +1744,7 @@ function resolveNewVendors(){
     if(!sel||!inp||sel.value!=='__new__')return;
     const key=COMBO_FIELDS[id];
     const resolveOne=name=>{
+      const al=vendorAlias(key,name);if(al&&al.length===1)return al[0];
       const sim=findSimilarVendor(key,name);
       if(!sim)return name;
       if(sim.exact)return sim.match;
@@ -3547,7 +3562,7 @@ function costBodyHTML(g){
   const hist=g.items.length>1?`<div class="section-label" style="margin-top:0">歷次報價</div><div class="cost-table-wrap"><table class="cost-table"><thead><tr><th>報價日期</th><th class="num">成本 US/Y</th><th class="num">報價 US/Y</th><th class="num">利潤</th><th class="num">匯率</th><th>助理</th><th>狀態</th></tr></thead><tbody>${g.items.map((v,i)=>{const x=costFigures(v);return `<tr class="pick${v.id===s.id?' cur':''}" onclick="showCostQuote('${v.id}')"><td class="nw">${escHtml(v.quoteDate||'—')}</td><td class="num">${x.cost}</td><td class="num">${x.quote}</td><td class="num">${x.margin}</td><td class="num">${trimNum(v.fxRate)||'—'}</td><td>${escHtml(displayName(v.assistant))}</td><td>${costStatusHTML(v,i===0)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const dev=s.devItemId?customers.find(x=>x.id===s.devItemId):null;
   const item=(k,v)=>v!=null&&String(v).trim()?`<div class="info-item">${k}：<strong>${escHtml(v)}</strong></div>`:'';
-  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('胚布來源',gr?'購胚':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染整廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+item('後加工廠 2',s.finish2Factory)+item('後加流程 2',s.finish2Flow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
+  const info=item('報價日期',s.quoteDate)+item('負責助理',displayName(s.assistant))+item('匯率',trimNum(s.fxRate)?trimNum(s.fxRate)+(s.fxSource?(s.fxSource.type==='customs'?`（${fxText(s.fxSource)}）`:'（手動輸入）'):''):'')+item('碼重',cHas(s.weight)?trimNum(s.weight)+' g/Y'+(yardWeight(s.width,s.roundYard)!==''&&yardWeight(s.width,s.roundYard)!==cNum(s.weight)?'（手動修正）':''):'')+item('胚布來源',gr?'購胚':'')+item('備註／季節',s.season)+item('布種',s.fabricType)+item('幅寬',cHas(s.width)?trimNum(s.width)+' 吋':s.width)+item('圓碼',cHas(s.roundYard)?trimNum(s.roundYard)+' g/m²':s.roundYard)+item('推廣成份',s.promoComp)+item('織廠',s.knitFactory)+item('針數',s.gauge)+item('筒徑／剖幅',s.diameter)+item('口數',s.feeders)+item('染廠',s.dyeFactory)+item('Dye method',s.dyeMethod)+item('流程',s.dyeFlow)+item('後加工廠',s.finishFactory)+item('後加流程',s.finishFlow)+item('後加工廠 2',s.finish2Factory)+item('後加流程 2',s.finish2Flow)+(dev?`<div class="info-item">開發項目：<a class="cost-link" onclick="jumpToDevItem('${dev.id}')">${escHtml(dev.article||'(無 Article#)')}</a></div>`:'')+item('其他備註',s.note);
   const moqCell=r=>{const m=moqText(rowInfo(r,'moq')),l=leadText(rowInfo(r,'lead')),y=moqYards(s,r);return m||l?[m?escHtml(m)+(y?` <span class="ysub">約 ${fmtYards(y,s.basis==='meter')}</span>`:''):'',escHtml(l)].filter(Boolean).join('<br>'):'<span class="ysub">—</span>';},moqSum=costMoqSummary(s);
   const yarns=s.yarnRows.map(r=>`<tr>${gr?'':`<td class="num">${trimNum(r.pct)?trimNum(r.pct)+'%':'—'}</td>`}<td class="nw">${escHtml(r.brand||'—')}</td><td>${yarnById(r.yarnId)?`<span class="cost-link" onclick="jumpToYarn('${r.yarnId}')">${escHtml(r.spec||'—')}</span>`:escHtml(r.spec||'—')}</td><td class="num">${cHas(r.price)?fmtN(cNum(r.price)):'—'}</td><td class="nw">${escHtml(r.priceDate||'—')}${r.stale?' <span class="price-badge expired">報價當時已過期</span>':''}</td><td>${costYarnNowHTML(r)}</td><td>${moqCell(r)}</td></tr>`).join('');
   const st=(name,l,f,cum,y)=>`<tr><td>${name}</td><td class="num">${cHas(l)?trimNum(l)+'%':'—'}</td><td class="num">${cHas(f)?fmtN(cNum(f)):'—'}${y?`<div class="ysub">原報價 ${y}</div>`:''}</td><td class="num">${F(cum)}</td></tr>`;
@@ -3602,6 +3617,27 @@ function jumpToCost(id){
 /* ── 表單 ── */
 const csEl=id=>document.getElementById(id),csVal=id=>csEl(id).value.trim();
 function clearCostErr(k){csEl('cs-err-'+k).style.display='none';}
+/* ── 廠名檢查：離開欄位時統一寫法；和既有名稱很像就請使用者選，不會自行猜 ── */
+const VENDOR_FIELDS={'cs-knitter':['knitter','織廠'],'cs-dyehouse':['dyehouse','染廠'],'cs-finhouse':['finisher','後加工廠'],'cs-fin2house':['finisher','後加工廠']};
+let vendorKept={};
+function vendorCandidates(key,v){
+  const t=vendorNorm(v),al=vendorAlias(key,v);if(al)return al;
+  const opts=comboOptions(key);if(opts.some(o=>vendorNorm(o)===t))return [];
+  return opts.filter(o=>{const k=vendorNorm(o);return !/[\/+]/.test(k)&&(k.includes(t)||t.includes(k)||(t.length>=3&&editDistance(k,t)<=1));}).slice(0,4);
+}
+// 回傳 true＝寫法已確定；false＝還要使用者選
+function checkVendor(f){
+  const [key]=VENDOR_FIELDS[f],el=csEl(f),box=csEl(f+'-v'),raw=el.value.trim();box.className='cs-ven';box.innerHTML='';
+  if(!raw)return true;
+  const v=cleanVendorName(key,raw),same=comboOptions(key).find(o=>vendorNorm(o)===vendorNorm(v));el.value=same||v;
+  if(same||vendorNorm(vendorKept[f])===vendorNorm(v))return true;
+  const c=vendorCandidates(key,v);if(!c.length)return true;
+  if(c.length===1&&vendorAlias(key,v)){el.value=c[0];box.className='cs-ven done';box.textContent=`「${v}」已改為統一寫法`;return true;}
+  box.innerHTML='請選統一寫法：'+c.map(x=>`<button type="button" data-v="${escHtml(x)}" onclick="pickVendor('${f}',this.dataset.v)">${escHtml(x)}</button>`).join('')+(vendorAlias(key,v)?'':`<button type="button" class="keep" onclick="keepVendor('${f}')">不是，這是另一家</button>`);
+  return false;
+}
+function pickVendor(f,v){csEl(f).value=v;csEl(f+'-v').innerHTML='';csEl(f).focus();}
+function keepVendor(f){vendorKept[f]=csEl(f).value.trim();csEl(f+'-v').innerHTML='';csEl(f).focus();}
 function setFinishCount(n){
   finCount=n;['p3','p4'].forEach((k,i)=>{csEl('cs-stg-'+k).style.display=n>i?'':'none';});
   csEl('cs-add-fin').style.display=n>1?'none':'';
@@ -3612,6 +3648,7 @@ function removeFinish(k){
   const A=FIN_STAGES.p3.f,B=FIN_STAGES.p4.f;
   if(k==='p3'&&finCount>1){A.forEach((id,i)=>{csEl(id).value=csEl(B[i]).value;});feeUnit.p3=feeUnit.p4;}
   const last=finCount>1?'p4':'p3';FIN_STAGES[last].f.forEach(id=>{csEl(id).value='';});feeUnit[last]='kg';
+  ['cs-finhouse-v','cs-fin2house-v'].forEach(i=>{csEl(i).innerHTML='';});vendorKept={};
   ['p3','p4'].forEach(paintFeeUnit);setFinishCount(finCount-1);recalcCostModal();csEl('cs-add-fin').focus();
 }
 const newCostRow=o=>Object.assign({pct:'',yarnId:null,brand:'',spec:'',name:'',price:'',text:'',build:null,confirmed:false,snap:null,moq:'',lead:'',moqTyped:false,moqOpen:false},o||{});
@@ -3870,7 +3907,8 @@ function openCostModal(id=null,fromId=null,mode){
   opts('cost-supplier-datalist',new Set([...YARN_BRANDS,...yarnList.filter(y=>!isGreigeItem(y)).map(y=>y.supplier)]));
   opts('cost-greige-datalist',new Set(yarnList.filter(isGreigeItem).map(y=>y.supplier)));
   opts('cost-brand-datalist',new Set([...customers.map(c=>c.brand),...costList.map(s=>s.brand)].map(b=>String(b||'').trim())));
-  [['cost-knitter-datalist','knitFactory','knitter'],['cost-dyehouse-datalist','dyeFactory','dyehouse'],['cost-finhouse-datalist','finishFactory','']].forEach(([dl,k,dk])=>opts(dl,new Set([...costList.map(s=>String(s[k]||'').trim()),...(k==='finishFactory'?costList.map(s=>String(s.finish2Factory||'').trim()):[]),...(dk?customers.map(c=>String(c[dk]||'').trim()):[])])));
+  [['cost-knitter-datalist','knitter'],['cost-dyehouse-datalist','dyehouse'],['cost-finhouse-datalist','finisher']].forEach(([dl,k])=>opts(dl,new Set(comboOptions(k))));
+  vendorKept={};Object.keys(VENDOR_FIELDS).forEach(f=>{csEl(f+'-v').innerHTML='';});
   csEl('cs-dev').innerHTML='<option value="">不連結</option>'+[...customers].sort((a,b)=>String(a.article||'').localeCompare(String(b.article||''))).map(c=>`<option value="${c.id}">${escHtml((c.article||'(無 Article#)')+'｜'+(c.brand||''))}</option>`).join('');
   COST_FIELDS.forEach(([f,k])=>{csEl(f).value=src&&src[k]!=null?src[k]:'';});
   FEE_STAGES.forEach(([k])=>{feeUnit[k]=src&&isYardFee(src,k)?'yard':'kg';if(feeUnit[k]==='yard')csEl('cs-'+k+'fee').value=src[k+'FeeY'];paintFeeUnit(k);});
@@ -3915,9 +3953,11 @@ function saveCost(){
   const existing=editingCostId?costList.find(x=>x.id===editingCostId):null;
   if(!canWriteCost()||(editingCostId&&(!existing||!canEditCost(existing)))){showToast('✗ 沒有權限儲存這張成本表');return;}
   costRows.forEach((r,i)=>{if(!r.yarnId&&!r.build&&r.text.trim())onCostYarnBlur(i);});
+  const badV=Object.keys(VENDOR_FIELDS).filter(f=>!(greigeForm()&&f==='cs-knitter')&&!checkVendor(f))[0];
   const d=readCostForm();let first=null;
   [['brand','cs-brand'],['article','cs-article']].forEach(([k,id])=>{if(!d[k]){csEl('cs-err-'+k).style.display='block';first=first||id;}});
   if(first){csEl(first).focus();showToast('請填寫品牌與推廣布號');return;}
+  if(badV){csEl(badV).focus();showToast(`請先選擇${VENDOR_FIELDS[badV][1]}的統一寫法`);return;}
   if(!d.yarnRows.length){csEl('cs-yarn-0').focus();showToast(greigeForm()?'請填寫購入的胚布':'請至少填一支紗');return;}
   const badRow=costRows.findIndex(r=>((!greigeForm()&&r.pct!=='')||r.text.trim()||r.build||cHas(r.price))&&(!r.brand||!r.spec));
   if(badRow>=0){showToast(greigeForm()?'胚布請從清單選用，或補齊廠商和規格':`第 ${badRow+1} 支紗請從清單選用，或補齊紗廠、材質和丹尼／支數`);const b=csEl('cs-b-sup-'+badRow);(b||csEl('cs-yarn-'+badRow)).focus();return;}
